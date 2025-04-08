@@ -1,48 +1,51 @@
 import pygame
-import sys
+from inicio import TelaInicio
+from config import LARGURA, ALTURA, FPS
 
-# Inicialização
-pygame.init()
+class Main:
+    def __init__(self):
+        """Inicializa os atributos principais do jogo."""
+        self.tela = None
+        self.relogio = None
+        self.telas = {
+            "inicio": TelaInicio(),
+        
+        }
+        self.tela_atual = "inicio"
+        self.rodando = True
+        #self.assets = {'font': }
 
-# Configuração da tela
-LARGURA, ALTURA = 800, 600
-tela = pygame.display.set_mode((LARGURA, ALTURA))
-pygame.display.set_caption("Meu Jogo")
+    def inicializa(self):
+        """Inicializa o Pygame e configura a tela e o relógio."""
+        pygame.init()
+        pygame.font.init()
+        self.tela = pygame.display.set_mode((LARGURA, ALTURA))
+        pygame.display.set_caption("Casino Fox")
+        self.relogio = pygame.time.Clock()
 
-# Configuração do relógio
-clock = pygame.time.Clock()
-FPS = 60
+    def game_loop(self):
+        """Executa o loop principal do jogo."""
+        while self.rodando:
+            proxima_tela = self.telas[self.tela_atual].atualizar()
+            if proxima_tela == "sair":
+                self.rodando = False
+            elif proxima_tela != self.tela_atual:
+                if proxima_tela == "jogo":
+                    # Placeholder: exibe mensagem até a tela de jogo ser criada
+                    print("Tela de jogo ainda não implementada!")
+                    continue
+                self.tela_atual = proxima_tela
 
-# Cores
-PRETO = (0, 0, 0)
-BRANCO = (255, 255, 255)
-VERMELHO = (255, 0, 0)
-VERDE = (0, 255, 0)
-AZUL = (0, 0, 255)
+            self.telas[self.tela_atual].desenhar(self.tela)
+            pygame.display.flip()
+            self.relogio.tick(FPS)
 
-# Loop principal
-rodando = True
-while rodando:
-    # Processamento de eventos
-    for evento in pygame.event.get():
-        if evento.type == pygame.QUIT:
-            rodando = False
-    
-    # Atualização
-    # ... seu código de atualização aqui
-    
-    # Renderização
-    tela.fill(PRETO)  # Limpa a tela
-    # ... seu código de desenho aqui
-    imagem = pygame.image.load("assets/Fox_Cassino.jpg")
-    imagem = pygame.transform.scale(imagem,(LARGURA, ALTURA))
-    tela.blit(imagem,(0,0))
-    # Atualiza a tela
-    pygame.display.flip()
-    
-    # Controle de FPS
-    clock.tick(FPS)
-
-# Finalização
-pygame.quit()
-sys.exit()
+    def executar(self):
+        """Inicia o jogo."""
+        self.inicializa()
+        self.game_loop()
+        pygame.quit()
+        
+if __name__ == "__main__":
+    jogo = Main()
+    jogo.executar()

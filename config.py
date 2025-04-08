@@ -1,0 +1,27 @@
+# Dimensões da janela
+LARGURA = 1280
+ALTURA = 720
+
+# Taxa de quadros por segundo
+FPS = 60
+
+# Cores (em formato RGB)
+BRANCO = (255, 255, 255)
+PRETO = (0, 0, 0)
+CINZA_ESCURO = (50, 50, 50)
+VERDE = (0, 255, 0)
+VERDE_ESCURO = (0, 128, 0)
+AZUL = (0, 0, 255)
+AZUL_ESCURO = (0, 0, 128)
+VERMELHO = (255, 0, 0)
+AMARELO = (255, 255, 0)
+LARANJA = (255, 165, 0)
+ROXO = (128, 0, 128)
+DOURADO = (255, 215, 0)
+
+# Caminhos para assets
+CAMINHO_IMAGENS = "assets/img/"
+CAMINHO_FONTES = "assets/fonts/"
+
+# Configurações de fonte
+TAMANHO_FONTE = 36
