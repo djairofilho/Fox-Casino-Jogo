@@ -11,7 +11,7 @@ class TelaSalao:
             pygame.font.init()
         
         # Carrega a imagem de fundo
-        self.imagem_fundo = pygame.image.load("assets/img/salao.jpg")
+        self.imagem_fundo = pygame.image.load("assets/img/salao.png")
         self.imagem_fundo = pygame.transform.scale(self.imagem_fundo, (LARGURA, ALTURA))
         
         # Inicializa as fontes
@@ -25,6 +25,7 @@ class TelaSalao:
         # Botões dos jogos
         self.botao_blackjack = Botao(LARGURA // 4 - 150, ALTURA // 2, 300, 60, "BLACKJACK", self.fonte_botao)
         self.botao_roleta = Botao(LARGURA * 3 // 4 - 150, ALTURA // 2, 300, 60, "ROLETA", self.fonte_botao)
+        self.botao_foxfever = Botao(LARGURA//2-150, ALTURA // 5, 300, 60, "FOX FEVER", self.fonte_botao)
         self.botao_voltar = Botao(LARGURA // 2 - 150, ALTURA - 100, 300, 60, "VOLTAR", self.fonte_botao)
 
     def atualizar(self):
@@ -39,6 +40,9 @@ class TelaSalao:
             
             if self.botao_roleta.atualizar(evento):
                 return "roleta"
+            
+            if self.botao_foxfever.atualizar(evento):
+                return "foxfever"
             
             if self.botao_voltar.atualizar(evento):
                 return "inicio"
@@ -62,15 +66,19 @@ class TelaSalao:
         # Desenha os botões
         self.botao_blackjack.desenhar(tela)
         self.botao_roleta.desenhar(tela)
+        self.botao_foxfever.desenhar(tela)
         self.botao_voltar.desenhar(tela)
         
         # Desenha descrições dos jogos
         descricao_blackjack = self.fonte_botao.render("Jogue contra o dealer!", True, BRANCO)
+        descricao_foxfever = self.fonte_botao.render("Raposa tá pagando!", True, BRANCO)
         descricao_roleta = self.fonte_botao.render("Aposte na sua sorte!", True, BRANCO)
         
         # Posiciona as descrições abaixo dos botões
         desc_blackjack_rect = descricao_blackjack.get_rect(centerx=LARGURA // 4, top=ALTURA // 2 + 80)
         desc_roleta_rect = descricao_roleta.get_rect(centerx=LARGURA * 3 // 4, top=ALTURA // 2 + 80)
+        desc_foxfever_rect = descricao_foxfever.get_rect(centerx=LARGURA // 2, top=ALTURA // 4 + 80)
         
+        tela.blit(descricao_foxfever, desc_foxfever_rect)
         tela.blit(descricao_blackjack, desc_blackjack_rect)
         tela.blit(descricao_roleta, desc_roleta_rect)

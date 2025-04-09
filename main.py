@@ -14,7 +14,6 @@ class Main:
         }
         self.tela_atual = "inicio"
         self.rodando = True
-        #self.assets = {'font': }
 
     def inicializa(self):
         """Inicializa o Pygame e configura a tela e o relógio."""
