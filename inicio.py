@@ -1,5 +1,6 @@
 import pygame
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAMINHO_IMAGENS
+from components import Botao  
 
 class TelaInicio:
     def __init__(self):
@@ -29,19 +30,9 @@ class TelaInicio:
         self.label_usuario = self.fonte_texto.render("Nome de Usuário:", True, BRANCO)
         self.label_usuario_rect = self.label_usuario.get_rect(bottomleft=(self.campo_usuario.left, self.campo_usuario.top - 10))
         
-        # Botões
-        self.botao_jogar = pygame.Rect(LARGURA // 2 - 150, ALTURA // 2 + 20, 300, 60)
-        self.botao_sair = pygame.Rect(LARGURA // 2 - 150, ALTURA // 2 + 120, 300, 60)
-        
-        self.texto_jogar = self.fonte_botao.render("JOGAR", True, BRANCO)
-        self.texto_jogar_rect = self.texto_jogar.get_rect(center=self.botao_jogar.center)
-        
-        self.texto_sair = self.fonte_botao.render("SAIR", True, BRANCO)
-        self.texto_sair_rect = self.texto_sair.get_rect(center=self.botao_sair.center)
-        
-        # Estado dos botões (para efeito hover)
-        self.botao_jogar_hover = False
-        self.botao_sair_hover = False
+        # Botões (usando a classe Botao)
+        self.botao_jogar = Botao(LARGURA // 2 - 150, ALTURA // 2 + 20, 300, 60, "JOGAR", self.fonte_botao)
+        self.botao_sair = Botao(LARGURA // 2 - 150, ALTURA // 2 + 120, 300, 60, "SAIR", self.fonte_botao)
 
     def atualizar(self):
         """Processa eventos e atualiza o estado da tela de início."""
@@ -49,25 +40,19 @@ class TelaInicio:
             if evento.type == pygame.QUIT:
                 return "sair"
             
-            # Verifica cliques nos botões
+            # Verifica se clicou no campo de texto
             if evento.type == pygame.MOUSEBUTTONDOWN:
-                # Verifica se clicou no campo de texto
                 if self.campo_usuario.collidepoint(evento.pos):
                     self.campo_ativo = True
                 else:
                     self.campo_ativo = False
-                
-                # Verifica cliques nos botões
-                if self.botao_jogar.collidepoint(evento.pos):
-                    if self.nome_usuario.strip():  # Só permite jogar se tiver um nome
-                        return "jogo"
-                elif self.botao_sair.collidepoint(evento.pos):
-                    return "sair"
             
-            # Verifica mouse sobre os botões (hover)
-            if evento.type == pygame.MOUSEMOTION:
-                self.botao_jogar_hover = self.botao_jogar.collidepoint(evento.pos)
-                self.botao_sair_hover = self.botao_sair.collidepoint(evento.pos)
+            # Verifica cliques nos botões usando a classe Botao
+            if self.botao_jogar.atualizar(evento):
+                if self.nome_usuario.strip():  # Só permite jogar se tiver um nome
+                    return "jogo"
+            if self.botao_sair.atualizar(evento):
+                return "sair"
             
             # Processa entrada de texto
             if evento.type == pygame.KEYDOWN:
@@ -119,24 +104,10 @@ class TelaInicio:
                              (cursor_x, self.campo_usuario.top + 10),
                              (cursor_x, self.campo_usuario.bottom - 10), 2)
         
-        # Desenha os botões (com efeito hover)
-        cor_botao_jogar = VERMELHO if self.botao_jogar_hover else PRETO
-        cor_botao_sair = VERMELHO if self.botao_sair_hover else PRETO
-        
-        # Botão jogar fica desativado se não houver nome
-        if not self.nome_usuario.strip():
-            cor_botao_jogar = (100, 100, 100)  # Cinza para indicar desativado
-        
-        pygame.draw.rect(tela, cor_botao_jogar, self.botao_jogar, border_radius=10)
-        pygame.draw.rect(tela, cor_botao_sair, self.botao_sair, border_radius=10)
-        
-        # Adiciona borda aos botões
-        pygame.draw.rect(tela, DOURADO, self.botao_jogar, width=2, border_radius=10)
-        pygame.draw.rect(tela, DOURADO, self.botao_sair, width=2, border_radius=10)
-        
-        # Desenha o texto dos botões
-        tela.blit(self.texto_jogar, self.texto_jogar_rect)
-        tela.blit(self.texto_sair, self.texto_sair_rect)
+        # Desenha os botões usando a classe Botao
+        self.botao_jogar.set_ativo(bool(self.nome_usuario.strip()))  # Ativa/desativa o botão com base no nome
+        self.botao_jogar.desenhar(tela)
+        self.botao_sair.desenhar(tela)
         
         # Desenha mensagem de boas-vindas ou instrução
         if self.nome_usuario.strip():
