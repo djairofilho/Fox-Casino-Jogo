@@ -50,7 +50,7 @@ class TelaInicio:
             # Verifica cliques nos botões usando a classe Botao
             if self.botao_jogar.atualizar(evento):
                 if self.nome_usuario.strip():  # Só permite jogar se tiver um nome
-                    return "jogo"
+                    return "salao"
             if self.botao_sair.atualizar(evento):
                 return "sair"
             

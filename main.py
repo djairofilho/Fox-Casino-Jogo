@@ -1,5 +1,6 @@
 import pygame
 from inicio import TelaInicio
+from salao import TelaSalao
 from config import LARGURA, ALTURA, FPS
 
 class Main:
@@ -9,7 +10,7 @@ class Main:
         self.relogio = None
         self.telas = {
             "inicio": TelaInicio(),
-        
+            "salao": TelaSalao(),
         }
         self.tela_atual = "inicio"
         self.rodando = True
@@ -30,10 +31,6 @@ class Main:
             if proxima_tela == "sair":
                 self.rodando = False
             elif proxima_tela != self.tela_atual:
-                if proxima_tela == "jogo":
-                    # Placeholder: exibe mensagem até a tela de jogo ser criada
-                    print("Tela de jogo ainda não implementada!")
-                    continue
                 self.tela_atual = proxima_tela
 
             self.telas[self.tela_atual].desenhar(self.tela)

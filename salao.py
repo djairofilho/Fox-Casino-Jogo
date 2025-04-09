@@ -1,3 +1,76 @@
-class TelaJogo:
+import pygame
+from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAMINHO_IMAGENS
+from components import Botao
+
+class TelaSalao:
     def __init__(self):
-        pass
+        """Inicializa a tela do salão do cassino."""
+        
+        # Inicializa o módulo de fonte
+        if not pygame.font.get_init():
+            pygame.font.init()
+        
+        # Carrega a imagem de fundo
+        self.imagem_fundo = pygame.image.load("assets/img/salao.jpg")
+        self.imagem_fundo = pygame.transform.scale(self.imagem_fundo, (LARGURA, ALTURA))
+        
+        # Inicializa as fontes
+        self.fonte_titulo = pygame.font.SysFont("arial", 48, bold=True)
+        self.fonte_botao = pygame.font.SysFont("arial", 36)
+        
+        # Título do salão
+        self.titulo_texto = self.fonte_titulo.render("SALÃO PRINCIPAL", True, DOURADO)
+        self.titulo_rect = self.titulo_texto.get_rect(center=(LARGURA // 2, 50))
+        
+        # Botões dos jogos
+        self.botao_blackjack = Botao(LARGURA // 4 - 150, ALTURA // 2, 300, 60, "BLACKJACK", self.fonte_botao)
+        self.botao_roleta = Botao(LARGURA * 3 // 4 - 150, ALTURA // 2, 300, 60, "ROLETA", self.fonte_botao)
+        self.botao_voltar = Botao(LARGURA // 2 - 150, ALTURA - 100, 300, 60, "VOLTAR", self.fonte_botao)
+
+    def atualizar(self):
+        """Processa eventos e atualiza o estado da tela do salão."""
+        for evento in pygame.event.get():
+            if evento.type == pygame.QUIT:
+                return "sair"
+            
+            # Verifica cliques nos botões
+            if self.botao_blackjack.atualizar(evento):
+                return "blackjack"
+            
+            if self.botao_roleta.atualizar(evento):
+                return "roleta"
+            
+            if self.botao_voltar.atualizar(evento):
+                return "inicio"
+        
+        # Continua na mesma tela
+        return "salao"
+
+    def desenhar(self, tela):
+        """Desenha todos os elementos da tela do salão."""
+        # Desenha o fundo
+        tela.blit(self.imagem_fundo, (0, 0))
+        
+        # Adiciona overlay semi-transparente
+        overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
+        overlay.fill((0, 0, 0, 128))  # Preto com 50% de transparência
+        tela.blit(overlay, (0, 0))
+        
+        # Desenha o título
+        tela.blit(self.titulo_texto, self.titulo_rect)
+        
+        # Desenha os botões
+        self.botao_blackjack.desenhar(tela)
+        self.botao_roleta.desenhar(tela)
+        self.botao_voltar.desenhar(tela)
+        
+        # Desenha descrições dos jogos
+        descricao_blackjack = self.fonte_botao.render("Jogue contra o dealer!", True, BRANCO)
+        descricao_roleta = self.fonte_botao.render("Aposte na sua sorte!", True, BRANCO)
+        
+        # Posiciona as descrições abaixo dos botões
+        desc_blackjack_rect = descricao_blackjack.get_rect(centerx=LARGURA // 4, top=ALTURA // 2 + 80)
+        desc_roleta_rect = descricao_roleta.get_rect(centerx=LARGURA * 3 // 4, top=ALTURA // 2 + 80)
+        
+        tela.blit(descricao_blackjack, desc_blackjack_rect)
+        tela.blit(descricao_roleta, desc_roleta_rect)
