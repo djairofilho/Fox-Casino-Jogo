@@ -77,7 +77,7 @@ class TelaSalao:
         # Posiciona as descrições abaixo dos botões
         desc_blackjack_rect = descricao_blackjack.get_rect(centerx=LARGURA // 4, top=ALTURA // 2 + 80)
         desc_roleta_rect = descricao_roleta.get_rect(centerx=LARGURA * 3 // 4, top=ALTURA // 2 + 80)
-        desc_foxfever_rect = descricao_foxfever.get_rect(centerx=LARGURA // 2, top=ALTURA // 4 + 80)
+        desc_foxfever_rect = descricao_foxfever.get_rect(centerx=LARGURA // 2, top=ALTURA // 5 + 80)
         
         tela.blit(descricao_foxfever, desc_foxfever_rect)
         tela.blit(descricao_blackjack, desc_blackjack_rect)
