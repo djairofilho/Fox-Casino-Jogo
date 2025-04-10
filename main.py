@@ -4,7 +4,8 @@ from salao import TelaSalao
 from roleta import TelaRoleta
 from foxfever import TelaFoxFever
 from salao1 import TelaSalao1
-from blackjack import TelaBlackjack  # Placeholder para a tela de Blackjack
+from blackjack import TelaBlackjack  
+from ranking import TelaRanking 
 from config import LARGURA, ALTURA, FPS
 
 class Main:
@@ -18,7 +19,8 @@ class Main:
             "roleta": TelaRoleta(),
             "foxfever": TelaFoxFever(),
             "salao1": TelaSalao1(),
-            "blackjack": TelaBlackjack(),  # Placeholder para a tela de Blackjack
+            "blackjack": TelaBlackjack(),  
+            "ranking": TelaRanking()
         }
         self.tela_atual = "inicio"
         
