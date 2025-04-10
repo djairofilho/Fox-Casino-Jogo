@@ -1,6 +1,7 @@
 import pygame
 from inicio import TelaInicio
 from salao import TelaSalao
+from jogo_blackjack import TelaBlackjack  # Placeholder para a tela de Blackjack
 from config import LARGURA, ALTURA, FPS
 
 class Main:
@@ -11,6 +12,7 @@ class Main:
         self.telas = {
             "inicio": TelaInicio(),
             "salao": TelaSalao(),
+            "blackjack": TelaBlackjack(),  # Placeholder para a tela de Blackjack
         }
         self.tela_atual = "inicio"
         self.rodando = True
