@@ -27,6 +27,9 @@ class TelaSalao:
         self.botao_roleta = Botao(LARGURA * 3 // 4 - 150, ALTURA // 2, 300, 60, "ROLETA", self.fonte_botao)
         self.botao_foxfever = Botao(LARGURA//2-150, ALTURA // 5, 300, 60, "FOX FEVER", self.fonte_botao)
         self.botao_voltar = Botao(LARGURA // 2 - 150, ALTURA - 100, 300, 60, "VOLTAR", self.fonte_botao)
+        
+        # Adiciona o botão de seta direita
+        self.botao_seta = Botao(LARGURA - 100, ALTURA // 2 - 30, 60, 60, ">", self.fonte_botao)
 
     def atualizar(self):
         """Processa eventos e atualiza o estado da tela do salão."""
@@ -43,6 +46,9 @@ class TelaSalao:
             
             if self.botao_foxfever.atualizar(evento):
                 return "foxfever"
+            
+            if self.botao_seta.atualizar(evento):
+                return "salao1"
             
             if self.botao_voltar.atualizar(evento):
                 return "inicio"
@@ -68,6 +74,9 @@ class TelaSalao:
         self.botao_roleta.desenhar(tela)
         self.botao_foxfever.desenhar(tela)
         self.botao_voltar.desenhar(tela)
+        
+        # Desenha o botão de seta
+        self.botao_seta.desenhar(tela)
         
         # Desenha descrições dos jogos
         descricao_blackjack = self.fonte_botao.render("Jogue contra o dealer!", True, BRANCO)
