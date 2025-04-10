@@ -1,6 +1,9 @@
 import pygame
 from inicio import TelaInicio
 from salao import TelaSalao
+from roleta import TelaRoleta
+from foxfever import TelaFoxFever
+from salao1 import TelaSalao1
 from config import LARGURA, ALTURA, FPS
 
 class Main:
@@ -11,9 +14,14 @@ class Main:
         self.telas = {
             "inicio": TelaInicio(),
             "salao": TelaSalao(),
+            "roleta": TelaRoleta(),
+            "foxfever": TelaFoxFever(),
+            "salao1": TelaSalao1(),
         }
         self.tela_atual = "inicio"
+        
         self.rodando = True
+
 
     def inicializa(self):
         """Inicializa o Pygame e configura a tela e o relógio."""
@@ -22,6 +30,7 @@ class Main:
         self.tela = pygame.display.set_mode((LARGURA, ALTURA))
         pygame.display.set_caption("Casino Fox")
         self.relogio = pygame.time.Clock()
+        pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
 
     def game_loop(self):
         """Executa o loop principal do jogo."""
