@@ -6,6 +6,7 @@ from foxfever import TelaFoxFever
 from salao1 import TelaSalao1
 from blackjack import TelaBlackjack  
 from ranking import TelaRanking 
+from jogador import Jogador  # Importando a nova classe
 from config import LARGURA, ALTURA, FPS
 
 class Main:
@@ -13,19 +14,10 @@ class Main:
         """Inicializa os atributos principais do jogo."""
         self.tela = None
         self.relogio = None
-        self.telas = {
-            "inicio": TelaInicio(),
-            "salao": TelaSalao(),
-            "roleta": TelaRoleta(),
-            "foxfever": TelaFoxFever(),
-            "salao1": TelaSalao1(),
-            "blackjack": TelaBlackjack(),  
-            "ranking": TelaRanking()
-        }
+        self.jogador = Jogador()  # Inicializa um jogador vazio
+        self.telas = {}  # Será preenchido depois
         self.tela_atual = "inicio"
-        
         self.rodando = True
-
 
     def inicializa(self):
         """Inicializa o Pygame e configura a tela e o relógio."""
@@ -35,15 +27,41 @@ class Main:
         pygame.display.set_caption("Casino Fox")
         self.relogio = pygame.time.Clock()
         pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
+        
+        # Inicializa a tela de início primeiro
+        self.telas = {"inicio": TelaInicio(self.jogador)}
+
+    def criar_jogador(self, nome):
+        """Cria um jogador e inicializa todas as telas com a referência do jogador."""
+        self.jogador = Jogador(nome)
+        
+        # Agora inicializamos as outras telas com a referência do jogador
+        self.telas = {
+            "inicio": TelaInicio(self.jogador),  # Atualiza a tela de início com o novo jogador
+            "salao": TelaSalao(self.jogador),
+            "roleta": TelaRoleta(self.jogador),
+            "foxfever": TelaFoxFever(self.jogador),
+            "salao1": TelaSalao1(self.jogador),
+            "blackjack": TelaBlackjack(self.jogador),  
+            "ranking": TelaRanking(self.jogador)
+        }
 
     def game_loop(self):
         """Executa o loop principal do jogo."""
         while self.rodando:
-            proxima_tela = self.telas[self.tela_atual].atualizar()
-            if proxima_tela == "sair":
+            resultado = self.telas[self.tela_atual].atualizar()
+            
+            # Lidando com o caso especial da tela de início
+            if resultado == "sair":
                 self.rodando = False
-            elif proxima_tela != self.tela_atual:
-                self.tela_atual = proxima_tela
+            elif resultado != self.tela_atual:
+                if ":" in resultado:
+                    # Formato esperado: "salao:nome_do_jogador"
+                    tela, nome_jogador = resultado.split(":", 1)
+                    self.criar_jogador(nome_jogador)
+                    self.tela_atual = tela
+                else:
+                    self.tela_atual = resultado
 
             self.telas[self.tela_atual].desenhar(self.tela)
             pygame.display.flip()

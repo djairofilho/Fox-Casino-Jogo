@@ -3,7 +3,7 @@ from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAM
 from components import Botao
 
 class TelaSalao1:
-    def __init__(self):
+    def __init__(self, jogador):
         """Inicializa a segunda tela do salão do cassino."""
         
         # Inicializa o módulo de fonte

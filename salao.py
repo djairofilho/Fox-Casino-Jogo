@@ -3,8 +3,10 @@ from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAM
 from components import Botao
 
 class TelaSalao:
-    def __init__(self):
+    def __init__(self, jogador):
         """Inicializa a tela do salão do cassino."""
+        # Armazena a referência do jogador
+        self.jogador = jogador
         
         # Inicializa o módulo de fonte
         if not pygame.font.get_init():
@@ -63,11 +65,21 @@ class TelaSalao:
         
         # Adiciona overlay semi-transparente
         overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 128))  # Preto com 50% de transparência
+        overlay.fill((0, 0, 0, 128))
         tela.blit(overlay, (0, 0))
         
         # Desenha o título
         tela.blit(self.titulo_texto, self.titulo_rect)
+        
+        # Mostra nome e saldo do jogador
+        nome_texto = self.fonte_botao.render(f"Jogador: {self.jogador.nome}", True, DOURADO)
+        saldo_texto = self.fonte_botao.render(f"Saldo: {self.jogador.obter_saldo()} fichas", True, DOURADO)
+        
+        nome_rect = nome_texto.get_rect(topleft=(20, 20))
+        saldo_rect = saldo_texto.get_rect(topleft=(20, 60))
+        
+        tela.blit(nome_texto, nome_rect)
+        tela.blit(saldo_texto, saldo_rect)
         
         # Desenha os botões
         self.botao_blackjack.desenhar(tela)

@@ -3,8 +3,10 @@ from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAM
 from components import Botao  
 
 class TelaInicio:
-    def __init__(self):
+    def __init__(self, jogador):
         """Inicializa a tela de início do jogo."""
+        # Armazena a referência do jogador
+        self.jogador = jogador
         
         # Inicializa o módulo de fonte explicitamente
         if not pygame.font.get_init():
@@ -23,8 +25,8 @@ class TelaInicio:
         self.titulo_texto = self.fonte_titulo.render("CASSINO FOX", True, DOURADO)
         self.titulo_rect = self.titulo_texto.get_rect(center=(LARGURA // 2, ALTURA // 5))
         
-        # Campo de entrada de nome de usuário
-        self.nome_usuario = ""
+        # Campo de entrada de nome de usuário (inicializado com nome do jogador se existir)
+        self.nome_usuario = self.jogador.nome if self.jogador.nome else ""
         self.campo_usuario = pygame.Rect(LARGURA // 2 - 200, ALTURA // 2 - 80, 400, 50)
         self.campo_ativo = False
         self.label_usuario = self.fonte_texto.render("Nome de Usuário:", True, BRANCO)
@@ -50,7 +52,8 @@ class TelaInicio:
             # Verifica cliques nos botões usando a classe Botao
             if self.botao_jogar.atualizar(evento):
                 if self.nome_usuario.strip():  # Só permite jogar se tiver um nome
-                    return "salao"
+                    # Retornar o formato "salao:nome_do_jogador" em vez de apenas "salao"
+                    return f"salao:{self.nome_usuario.strip()}"
             if self.botao_sair.atualizar(evento):
                 return "sair"
             
@@ -59,7 +62,8 @@ class TelaInicio:
                 if self.campo_ativo:
                     if evento.key == pygame.K_RETURN:
                         if self.nome_usuario.strip():  # Se o nome não estiver vazio
-                            return "jogo"
+                            # Também retornar com o nome quando pressionar Enter
+                            return f"salao:{self.nome_usuario.strip()}"
                     elif evento.key == pygame.K_BACKSPACE:
                         self.nome_usuario = self.nome_usuario[:-1]
                     else:
@@ -67,7 +71,7 @@ class TelaInicio:
                         if len(self.nome_usuario) < 20:
                             self.nome_usuario += evento.unicode
         
-        # Continua na mesma tela
+    # Continua na mesma tela
         return "inicio"
 
     def desenhar(self, tela):
@@ -116,3 +120,9 @@ class TelaInicio:
             mensagem = self.fonte_botao.render("Digite seu nome para jogar", True, BRANCO)
         mensagem_rect = mensagem.get_rect(center=(LARGURA // 2, ALTURA - 100))
         tela.blit(mensagem, mensagem_rect)
+        
+        # Desenha informações do jogador se houver saldo
+        if self.jogador.obter_saldo() > 0:
+            saldo_texto = self.fonte_texto.render(f"Saldo: {self.jogador.obter_saldo()} fichas", True, DOURADO)
+            saldo_rect = saldo_texto.get_rect(topright=(LARGURA - 20, 20))
+            tela.blit(saldo_texto, saldo_rect)

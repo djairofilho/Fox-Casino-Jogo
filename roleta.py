@@ -1,10 +1,13 @@
 import pygame
-from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERMELHO
+import random
+from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERMELHO, VERDE
 from components import Botao
 
 class TelaRoleta:
-    def __init__(self):
+    def __init__(self, jogador):
         """Inicializa a tela da Roleta."""
+        # Armazena a referência do jogador
+        self.jogador = jogador
 
         if not pygame.font.get_init():
             pygame.font.init()
@@ -14,12 +17,21 @@ class TelaRoleta:
 
         self.fonte_titulo = pygame.font.SysFont("arial", 48, bold=True)
         self.fonte_botao = pygame.font.SysFont("arial", 36)
+        self.fonte_info = pygame.font.SysFont("arial", 24)
 
         self.titulo_texto = self.fonte_titulo.render("ROLETA DA SORTE", True, DOURADO)
         self.titulo_rect = self.titulo_texto.get_rect(center=(LARGURA // 2, 50))
 
         self.botao_girar = Botao(LARGURA // 2 - 150, ALTURA // 2, 300, 60, "GIRAR ROLETA", self.fonte_botao)
         self.botao_voltar = Botao(20, ALTURA - 80, 200, 50, "VOLTAR", self.fonte_botao)
+
+        self.valor_aposta = 10  # Valor inicial da aposta
+        self.girando = False
+        self.numero_escolhido = None
+        self.numero_sorteado = None
+
+        self.botao_aposta_menos = Botao(LARGURA//2 - 250, ALTURA//2 - 100, 40, 40, "-", self.fonte_botao)
+        self.botao_aposta_mais = Botao(LARGURA//2 + 210, ALTURA//2 - 100, 40, 40, "+", self.fonte_botao)
 
         self.mensagem = ""
 
@@ -28,11 +40,42 @@ class TelaRoleta:
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 return "sair"
-            if self.botao_girar.atualizar(evento):
-                self.mensagem = "Você ganhou R$100!"  # Lógica de exemplo
+
+            if not self.girando:
+                # Ajusta valor da aposta
+                if self.botao_aposta_menos.atualizar(evento):
+                    self.valor_aposta = max(10, self.valor_aposta - 10)
+                if self.botao_aposta_mais.atualizar(evento):
+                    self.valor_aposta = min(100, self.valor_aposta + 10)
+                
+                # Gira a roleta se tiver saldo suficiente
+                if self.botao_girar.atualizar(evento):
+                    if self.jogador.obter_saldo() >= self.valor_aposta:
+                        self.girar_roleta()
+                    else:
+                        self.mensagem = "Saldo insuficiente!"
+
             if self.botao_voltar.atualizar(evento):
                 return "salao"
+                
         return "roleta"
+
+    def girar_roleta(self):
+        """Processa o giro da roleta."""
+        self.girando = True
+        self.numero_sorteado = random.randint(0, 36)
+        self.jogador.apostar(self.valor_aposta)
+        
+        # Verifica resultado
+        if self.numero_sorteado == 0:
+            ganho = 0
+            self.mensagem = f"Saiu 0! A casa sempre ganha!"
+        else:
+            ganho = self.valor_aposta * 2
+            self.jogador.adicionar_fichas(ganho)
+            self.mensagem = f"Você ganhou {ganho} fichas!"
+        
+        self.girando = False
 
     def desenhar(self, tela):
         tela.blit(self.imagem_fundo, (0, 0))
@@ -43,11 +86,23 @@ class TelaRoleta:
 
         tela.blit(self.titulo_texto, self.titulo_rect)
 
+        # Mostra informações do jogador
+        saldo_texto = self.fonte_info.render(f"Saldo: {self.jogador.obter_saldo()} fichas", True, DOURADO)
+        aposta_texto = self.fonte_info.render(f"Aposta: {self.valor_aposta} fichas", True, DOURADO)
+        
+        tela.blit(saldo_texto, (20, 20))
+        tela.blit(aposta_texto, (20, 50))
+
+        # Desenha botões de aposta
+        self.botao_aposta_menos.desenhar(tela)
+        self.botao_aposta_mais.desenhar(tela)
         self.botao_girar.desenhar(tela)
         self.botao_voltar.desenhar(tela)
 
+        # Mostra mensagem com cor baseada no resultado
         if self.mensagem:
             fonte_msg = pygame.font.SysFont("arial", 32, bold=True)
-            texto_msg = fonte_msg.render(self.mensagem, True, VERMELHO)
+            cor = VERDE if "ganhou" in self.mensagem else VERMELHO
+            texto_msg = fonte_msg.render(self.mensagem, True, cor)
             texto_rect = texto_msg.get_rect(center=(LARGURA // 2, ALTURA // 2 + 100))
             tela.blit(texto_msg, texto_rect)

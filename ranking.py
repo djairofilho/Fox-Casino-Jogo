@@ -1,10 +1,14 @@
 import pygame
+import json
+import os
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO
 from components import Botao
 
 class TelaRanking:
-    def __init__(self):
+    def __init__(self, jogador):
         """Inicializa a tela de ranking."""
+        # Armazena a referência do jogador
+        self.jogador = jogador
         
         # Inicializa o módulo de fonte
         if not pygame.font.get_init():
@@ -26,24 +30,55 @@ class TelaRanking:
         # Botão de voltar
         self.botao_voltar = Botao(20, ALTURA - 80, 200, 50, "VOLTAR", self.fonte_texto)
         
-        # Dados do ranking (exemplo)
-        self.ranking_data = [
-            ("João", 10000),
-            ("Maria", 8500),
-            ("Pedro", 7200),
-            ("Ana", 6800),
-            ("Lucas", 5500),
-            ("Julia", 4200),
-            ("Carlos", 3800),
-            ("Paula", 3000),
-            ("Miguel", 2500),
-            ("Sofia", 2000)
-        ]
+        # Carrega o ranking do arquivo
+        self.carregar_ranking()
+
+    def carregar_ranking(self):
+        """Carrega o ranking do arquivo JSON."""
+        try:
+            if os.path.exists('ranking.json'):
+                with open('ranking.json', 'r') as arquivo:
+                    self.ranking_data = json.load(arquivo)
+            else:
+                self.ranking_data = []
+            
+            # Adiciona jogador atual se não estiver no ranking
+            jogador_encontrado = False
+            for jogador in self.ranking_data:
+                if jogador[0] == self.jogador.nome:
+                    jogador[1] = self.jogador.obter_saldo()
+                    jogador_encontrado = True
+                    break
+            
+            if not jogador_encontrado and self.jogador.nome:
+                self.ranking_data.append([self.jogador.nome, self.jogador.obter_saldo()])
+            
+            # Ordena o ranking por pontuação
+            self.ranking_data.sort(key=lambda x: x[1], reverse=True)
+            
+            # Mantém apenas os top 10
+            self.ranking_data = self.ranking_data[:10]
+            
+            # Salva o ranking atualizado
+            self.salvar_ranking()
+            
+        except Exception as e:
+            print(f"Erro ao carregar ranking: {e}")
+            self.ranking_data = []
+
+    def salvar_ranking(self):
+        """Salva o ranking em um arquivo JSON."""
+        try:
+            with open('ranking.json', 'w') as arquivo:
+                json.dump(self.ranking_data, arquivo)
+        except Exception as e:
+            print(f"Erro ao salvar ranking: {e}")
 
     def atualizar(self):
         """Processa eventos e atualiza o estado da tela de ranking."""
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
+                self.salvar_ranking()
                 return "sair"
             
             if self.botao_voltar.atualizar(evento):
@@ -64,13 +99,18 @@ class TelaRanking:
         # Desenha o título
         tela.blit(self.titulo_texto, self.titulo_rect)
         
+        # Mostra informações do jogador atual
+        saldo_texto = self.fonte_texto.render(f"Seu saldo: {self.jogador.obter_saldo()} fichas", True, DOURADO)
+        saldo_rect = saldo_texto.get_rect(topright=(LARGURA - 20, 20))
+        tela.blit(saldo_texto, saldo_rect)
+
         # Desenha o quadro do ranking
         ranking_rect = pygame.Rect(LARGURA//2 - 300, 100, 600, 500)
         pygame.draw.rect(tela, DOURADO, ranking_rect, border_radius=15)
         pygame.draw.rect(tela, PRETO, ranking_rect.inflate(-4, -4), border_radius=15)
         
         # Desenha cabeçalho
-        header = self.fonte_ranking.render("Posição    Jogador    Pontuação", True, DOURADO)
+        header = self.fonte_ranking.render("Posição    Jogador    Fichas", True, DOURADO)
         header_rect = header.get_rect(center=(LARGURA//2, 140))
         tela.blit(header, header_rect)
         
@@ -84,10 +124,11 @@ class TelaRanking:
             y = 200 + i * 40
             posicao = f"#{i+1}"
             texto_pos = self.fonte_ranking.render(posicao, True, DOURADO)
-            texto_nome = self.fonte_ranking.render(nome, True, BRANCO)
-            texto_pontos = self.fonte_ranking.render(str(pontos), True, VERDE)
+            # Destaca o jogador atual
+            cor_nome = VERDE if nome == self.jogador.nome else BRANCO
+            texto_nome = self.fonte_ranking.render(nome, True, cor_nome)
+            texto_pontos = self.fonte_ranking.render(str(pontos), True, DOURADO)
             
-            # Posiciona os textos
             tela.blit(texto_pos, (ranking_rect.left + 50, y))
             tela.blit(texto_nome, (ranking_rect.left + 200, y))
             tela.blit(texto_pontos, (ranking_rect.right - 150, y))
