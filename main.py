@@ -4,7 +4,7 @@ from salao import TelaSalao
 from roleta import TelaRoleta
 from foxfever import TelaFoxFever
 from salao1 import TelaSalao1
-from jogo_blackjack import TelaBlackjack  # Placeholder para a tela de Blackjack
+from blackjack import TelaBlackjack  # Placeholder para a tela de Blackjack
 from config import LARGURA, ALTURA, FPS
 
 class Main:

@@ -4,8 +4,6 @@ import sys
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAMINHO_IMAGENS, FPS, AZUL
 # Constantes do jogo
 
-
-
 class Carta:
     def __init__(self, naipe, valor):
         self.naipe = naipe
