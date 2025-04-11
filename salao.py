@@ -27,7 +27,7 @@ class TelaSalao:
         # Botões dos jogos
         self.botao_blackjack = Botao(LARGURA // 4 - 150, ALTURA // 2, 300, 60, "BLACKJACK", self.fonte_botao)
         self.botao_roleta = Botao(LARGURA * 3 // 4 - 150, ALTURA // 2, 300, 60, "ROLETA", self.fonte_botao)
-        self.botao_foxfever = Botao(LARGURA//2-150, ALTURA // 5, 300, 60, "FOX FEVER", self.fonte_botao)
+        self.botao_foxfever = Botao(LARGURA//2-150, ALTURA // 5, 300, 60, "FOX FEVER 2", self.fonte_botao)
         self.botao_voltar = Botao(LARGURA // 2 - 150, ALTURA - 100, 300, 60, "VOLTAR", self.fonte_botao)
         
         # Adiciona o botão de seta direita
@@ -47,7 +47,7 @@ class TelaSalao:
                 return "roleta"
             
             if self.botao_foxfever.atualizar(evento):
-                return "foxfever"
+                return "foxfever2"
             
             if self.botao_seta.atualizar(evento):
                 return "salao1"

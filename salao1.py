@@ -24,7 +24,7 @@ class TelaSalao1:
         
         # Botões dos elementos
         self.botao_loja = Botao(LARGURA // 4 - 150, ALTURA // 2, 300, 60, "LOJA", self.fonte_botao)
-        self.botao_baccarat = Botao(LARGURA * 3 // 4 - 150, ALTURA // 2, 300, 60, "BACCARAT", self.fonte_botao)
+        self.botao_foxfever2 = Botao(LARGURA * 3 // 4 - 150, ALTURA // 2, 300, 60, "FOX FEVER", self.fonte_botao)
         self.botao_ranking = Botao(LARGURA//2-150, ALTURA // 5, 300, 60, "RANKING", self.fonte_botao)
         self.botao_voltar = Botao(LARGURA // 2 - 150, ALTURA - 100, 300, 60, "VOLTAR", self.fonte_botao)
         
@@ -45,8 +45,8 @@ class TelaSalao1:
             if self.botao_loja.atualizar(evento):
                 return "loja"
             
-            if self.botao_baccarat.atualizar(evento):
-                return "baccarat"
+            if self.botao_foxfever2.atualizar(evento):
+                return "foxfever"
             
             if self.botao_ranking.atualizar(evento):
                 return "ranking"
@@ -72,7 +72,7 @@ class TelaSalao1:
         
         # Desenha os botões
         self.botao_loja.desenhar(tela)
-        self.botao_baccarat.desenhar(tela)
+        self.botao_foxfever2.desenhar(tela)
         self.botao_ranking.desenhar(tela)
         self.botao_voltar.desenhar(tela)
         
@@ -82,13 +82,13 @@ class TelaSalao1:
         # Desenha descrições dos elementos
         descricao_loja = self.fonte_botao.render("Compre itens exclusivos!", True, BRANCO)
         descricao_ranking = self.fonte_botao.render("Veja os melhores!", True, BRANCO)
-        descricao_baccarat = self.fonte_botao.render("Jogo de cartas elegante!", True, BRANCO)
+        descricao_foxfever2 = self.fonte_botao.render("Jogo de cartas elegante!", True, BRANCO)
         
         # Posiciona as descrições abaixo dos botões
         desc_loja_rect = descricao_loja.get_rect(centerx=LARGURA // 4, top=ALTURA // 2 + 80)
-        desc_baccarat_rect = descricao_baccarat.get_rect(centerx=LARGURA * 3 // 4, top=ALTURA // 2 + 80)
+        desc_foxfever2_rect = descricao_foxfever2.get_rect(centerx=LARGURA * 3 // 4, top=ALTURA // 2 + 80)
         desc_ranking_rect = descricao_ranking.get_rect(centerx=LARGURA // 2, top=ALTURA // 5 + 80)
         
         tela.blit(descricao_ranking, desc_ranking_rect)
         tela.blit(descricao_loja, desc_loja_rect)
-        tela.blit(descricao_baccarat, desc_baccarat_rect)
+        tela.blit(descricao_foxfever2, desc_foxfever2_rect)

@@ -3,6 +3,7 @@ from inicio import TelaInicio
 from salao import TelaSalao
 from roleta import TelaRoleta
 from foxfever import TelaFoxFever
+from foxfever2 import TelaFoxFever2
 from salao1 import TelaSalao1
 from blackjack import TelaBlackjack  
 from ranking import TelaRanking 
@@ -41,6 +42,7 @@ class Main:
             "salao": TelaSalao(self.jogador),
             "roleta": TelaRoleta(self.jogador),
             "foxfever": TelaFoxFever(self.jogador),
+            "foxfever2": TelaFoxFever2(self.jogador),
             "salao1": TelaSalao1(self.jogador),
             "blackjack": TelaBlackjack(self.jogador),  
             "ranking": TelaRanking(self.jogador)

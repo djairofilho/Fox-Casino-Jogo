@@ -15,7 +15,7 @@ class TelaRanking:
             pygame.font.init()
         
         # Carrega a imagem de fundo
-        self.imagem_fundo = pygame.image.load("assets/img/iniciocartoon.jpg")
+        self.imagem_fundo = pygame.image.load("assets/img/ranking.jpg")
         self.imagem_fundo = pygame.transform.scale(self.imagem_fundo, (LARGURA, ALTURA))
         
         # Inicializa as fontes
