@@ -33,26 +33,26 @@ class Jogador:
     
     def registrar_resultado(self, jogo, aposta, resultado):
         """Registra o resultado de um jogo no histórico do jogador."""
-        timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        #timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         
-        # Calcula ganho/perda
-        ganho = 0
-        if resultado == "vitoria":
-            # O valor do ganho depende do jogo e já foi adicionado ao saldo antes
-            ganho = aposta  # Simplificação, o ganho real pode variar
-        elif resultado == "derrota":
-            ganho = -aposta
+        # # Calcula ganho/perda
+        # ganho = 0
+        # if resultado == "vitoria":
+        #     # O valor do ganho depende do jogo e já foi adicionado ao saldo antes
+        #     ganho = aposta  # Simplificação, o ganho real pode variar
+        # elif resultado == "derrota":
+        #     ganho = -aposta
         
-        registro = {
-            "timestamp": timestamp,
-            "jogo": jogo,
-            "aposta": aposta,
-            "resultado": resultado,
-            "ganho": ganho,
-            "saldo_apos": self.saldo
-        }
+        # registro = {
+        #     "timestamp": timestamp,
+        #     "jogo": jogo,
+        #     "aposta": aposta,
+        #     "resultado": resultado,
+        #     "ganho": ganho,
+        #     "saldo_apos": self.saldo
+        # }
         
-        self.historico.append(registro)
+        #self.historico.append(registro)
         self.salvar_dados()  # Salva após cada registro
         
         return True
@@ -106,7 +106,7 @@ class Jogador:
             "nome": self.nome,
             "saldo": self.saldo,
             "data_criacao": self.data_criacao,
-            "historico": self.historico
+            #"historico": self.historico
         }
         
         try:

@@ -122,7 +122,7 @@ class TelaInicio:
         tela.blit(mensagem, mensagem_rect)
         
         # Desenha informações do jogador se houver saldo
-        if self.jogador.obter_saldo() > 0:
-            saldo_texto = self.fonte_texto.render(f"Saldo: {self.jogador.obter_saldo()} fichas", True, DOURADO)
-            saldo_rect = saldo_texto.get_rect(topright=(LARGURA - 20, 20))
-            tela.blit(saldo_texto, saldo_rect)
+        # if self.jogador.obter_saldo() > 0:
+        #     saldo_texto = self.fonte_texto.render(f"Saldo: {self.jogador.obter_saldo()} fichas", True, DOURADO)
+        #     saldo_rect = saldo_texto.get_rect(topright=(LARGURA - 20, 20))
+        #     tela.blit(saldo_texto, saldo_rect)

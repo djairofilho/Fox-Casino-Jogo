@@ -67,8 +67,10 @@ class TelaFoxFever:
         self.ganho_atual = 0
         
         # Adicionando botões para controlar o valor da aposta
-        self.botao_aposta_menos = Botao(LARGURA // 4 - 100, ALTURA - 150, 40, 40, "-", self.fonte_botao)
-        self.botao_aposta_mais = Botao(LARGURA // 4 + 60, ALTURA - 150, 40, 40, "+", self.fonte_botao)
+        self.botao_aposta_menos = Botao(LARGURA // 2 - 170, ALTURA - 220+20, 40, 40, "-", self.fonte_botao)
+        self.botao_aposta_mais = Botao(LARGURA // 2 + 130, ALTURA - 220+20, 40, 40, "+", self.fonte_botao)
+        self.botao_dobrar = Botao(LARGURA // 2 + 175, ALTURA - 220+20, 40, 40, "2x", self.fonte_botao)
+        self.botao_dividir = Botao(LARGURA // 2 -170 -45, ALTURA - 220+20, 40, 40, "/2", self.fonte_botao)
         
         # Tabela de pagamentos por símbolo
         self.pagamentos = {
@@ -121,7 +123,11 @@ class TelaFoxFever:
                 if self.botao_aposta_menos.atualizar(evento):
                     self.valor_aposta = max(5, self.valor_aposta - 5)
                 if self.botao_aposta_mais.atualizar(evento):
-                    self.valor_aposta = min(100, self.valor_aposta + 5)
+                    self.valor_aposta = self.valor_aposta + 5
+                if self.botao_dobrar.atualizar(evento):
+                    self.valor_aposta = self.valor_aposta * 2  # Limita a 100
+                if self.botao_dividir.atualizar(evento):
+                    self.valor_aposta = max(5,self.valor_aposta // 2)
                 
             if self.botao_voltar.atualizar(evento):
                 self.auto_play_ativo = False
@@ -282,12 +288,14 @@ class TelaFoxFever:
         # Desenha os botões de controle de aposta
         self.botao_aposta_menos.desenhar(tela)
         self.botao_aposta_mais.desenhar(tela)
+        self.botao_dobrar.desenhar(tela)  # Adiciona o botão de dobrar
+        self.botao_dividir.desenhar(tela)  # Adiciona o botão de dividir
         
         # Mostra o valor da aposta entre os botões
         valor_texto = self.fonte_botao.render(f"{self.valor_aposta}", True, DOURADO)
-        valor_rect = valor_texto.get_rect(center=(LARGURA // 4, ALTURA - 130))
+        valor_rect = valor_texto.get_rect(center=(LARGURA // 2, ALTURA - 200 +20))  # Centraliza entre os botões
         tela.blit(valor_texto, valor_rect)
-        
+
         # Desenha o botão jogar sobreposto à máquina
         self.botao_jogar.desenhar(tela)
         
