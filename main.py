@@ -65,6 +65,9 @@ class Main:
                     self.criar_jogador(nome_jogador)
                     self.tela_atual = tela
                 else:
+                    # Se estiver entrando na tela de ranking, salva os dados do jogador
+                    if resultado == "ranking" and self.jogador.nome:
+                        self.telas["ranking"].carregar_ranking()  # Força atualização do ranking
                     self.tela_atual = resultado
 
             self.telas[self.tela_atual].desenhar(self.tela)
