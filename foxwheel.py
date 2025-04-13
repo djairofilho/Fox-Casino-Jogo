@@ -14,13 +14,13 @@ class TelaFoxWheel:
             pygame.font.init()
 
         # Carrega a imagem de fundo
-        self.imagem_fundo = pygame.image.load("assets/img/foxwheel.jpeg")
+        self.imagem_fundo = pygame.image.load("assets/img/fundo_foxwheel2.jpeg")
         self.imagem_fundo = pygame.transform.scale(self.imagem_fundo, (LARGURA, ALTURA))
         self.fundo_rect = self.imagem_fundo.get_rect()
         
         # Carrega a imagem da roda
         self.imagem_roda = pygame.image.load("assets/img/wheel.png")
-        self.imagem_roda = pygame.transform.scale(self.imagem_roda, (600, 600))
+        self.imagem_roda = pygame.transform.scale(self.imagem_roda, (500, 500))
         # Posiciona a roda no topo central
         self.roda_rect = self.imagem_roda.get_rect()
         self.roda_rect.centerx = LARGURA // 2

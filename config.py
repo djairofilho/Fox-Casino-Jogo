@@ -18,6 +18,7 @@ AMARELO = (255, 255, 0)
 LARANJA = (255, 165, 0)
 ROXO = (128, 0, 128)
 DOURADO = (255, 215, 0)
+DOURADO_ESCURO = (153, 101, 21)
 
 # Caminhos para assets
 CAMINHO_IMAGENS = "assets/img/"
