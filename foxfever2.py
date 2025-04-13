@@ -18,9 +18,9 @@ class TelaFoxFever2:
         tamanho_fundo = (LARGURA // 2, ALTURA // 2)  # 50% da tela
         self.imagem_fundo = pygame.transform.scale(imagem_original, tamanho_fundo)
         self.fundo_rect = self.imagem_fundo.get_rect()
-        # Centraliza em X e move um pouco acima em Y
+        # Centraliza em X e ajusta Y para ficar mais baixo
         self.fundo_rect.centerx = LARGURA // 2
-        self.fundo_rect.centery = ALTURA // 2 - 100  
+        self.fundo_rect.centery = ALTURA // 2 - 50  # Reduzido de 100 para 50
 
         # Carrega as imagens dos símbolos
         self.simbolos_img = {
@@ -45,19 +45,26 @@ class TelaFoxFever2:
         self.titulo_texto = self.fonte_titulo.render("FOX FEVER", True, DOURADO)
         self.titulo_rect = self.titulo_texto.get_rect(center=(LARGURA // 2, 50))
 
-        # Botões de controle
-        self.botao_voltar = Botao(20, ALTURA - 80, 200, 50, "VOLTAR", self.fonte_botao)
+        # Reposiciona os botões com melhor layout
+        offset_y = self.fundo_rect.bottom + 30
+
+        # Botões de controle de aposta com espaçamento melhorado
+        self.botao_dividir = Botao(LARGURA // 2 - 250, offset_y, 50, 40, "/2", self.fonte_botao)
+        self.botao_aposta_menos = Botao(LARGURA // 2 - 180, offset_y, 40, 40, "-", self.fonte_botao)
+        self.botao_aposta_mais = Botao(LARGURA // 2 + 140, offset_y, 40, 40, "+", self.fonte_botao)
+        self.botao_dobrar = Botao(LARGURA // 2 + 200, offset_y, 50, 40, "2x", self.fonte_botao)
+
+        # Botão jogar menor e mais compacto
+        self.botao_jogar = Botao(LARGURA // 2 - 100, offset_y + 60, 200, 50, "JOGAR", self.fonte_botao)
         
-        # Botões de aposta
-        offset_y = self.fundo_rect.bottom + 20  # 20 pixels abaixo do fundo
-        self.botao_aposta_menos = Botao(LARGURA // 2 - 170, offset_y, 40, 40, "-", self.fonte_botao)
-        self.botao_aposta_mais = Botao(LARGURA // 2 + 130, offset_y, 40, 40, "+", self.fonte_botao)
-        self.botao_dobrar = Botao(LARGURA // 2 + 175, offset_y, 40, 40, "2x", self.fonte_botao)
-        self.botao_dividir = Botao(LARGURA // 2 - 215, offset_y, 40, 40, "/2", self.fonte_botao)
+        # Botão voltar reposicionado
+        self.botao_voltar = Botao(20, ALTURA - 70, 200, 50, "VOLTAR", self.fonte_botao)
 
-        # Reposiciona o botão jogar
-        self.botao_jogar = Botao(LARGURA // 2 - 150, offset_y + 60, 300, 60, "JOGAR", self.fonte_botao)
-
+        # Botões de jogo
+        offset_y = self.fundo_rect.bottom + 30
+        self.botao_jogar = Botao(LARGURA // 2 - 130, offset_y + 60, 200, 50, "JOGAR", self.fonte_botao)
+        self.botao_auto = Botao(LARGURA // 2 + 80, offset_y + 60, 50, 50, "A", self.fonte_botao)
+        
         # Variáveis do jogo
         self.simbolos = ['cereja', 'ferradura', 'pata', 'wild', 'pote']
         self.reels = [[random.choice(self.simbolos) for _ in range(3)] for _ in range(3)]
@@ -75,10 +82,16 @@ class TelaFoxFever2:
         self.pagamentos = {
             'cereja': 1.2,
             'ferradura': 1.5,
+            'pote': 1.8,
             'pata': 2,
-            'wild': 5,
-            'pote': 3
+            'wild': 3,
         }
+
+        # Variáveis de auto-play
+        self.auto_play_ativo = False
+        self.contador_auto = 0
+        self.delay_auto = 1000  # 1 segundo entre jogadas
+        self.ultimo_giro = 0
 
     def desenhar(self, tela):
         # Desenha o fundo preto e a imagem centralizada
@@ -122,26 +135,82 @@ class TelaFoxFever2:
                 
                 tela.blit(self.simbolos_img[simbolo], (x, y))
 
+        # Adiciona um fundo dourado para a área de apostas
+        area_apostas = pygame.Rect(LARGURA // 2 - 280, self.fundo_rect.bottom + 20, 560, 120)
+        pygame.draw.rect(tela, DOURADO, area_apostas, border_radius=15)
+        pygame.draw.rect(tela, PRETO, area_apostas.inflate(-4, -4), border_radius=15)
+
         # Desenha os controles de aposta
         self.botao_aposta_menos.desenhar(tela)
         self.botao_aposta_mais.desenhar(tela)
         self.botao_dobrar.desenhar(tela)
         self.botao_dividir.desenhar(tela)
         
-        # Valor da aposta (reposicionado)
+        # Valor da aposta com texto "APOSTA:" acima
+        texto_aposta = self.fonte_info.render("APOSTA:", True, DOURADO)
+        texto_aposta_rect = texto_aposta.get_rect(center=(LARGURA // 2, self.fundo_rect.bottom + 10))
+        tela.blit(texto_aposta, texto_aposta_rect)
+        
+        # Valor da aposta com fundo preto e borda dourada
+        valor_fundo = pygame.Rect(LARGURA // 2 - 60, self.fundo_rect.bottom + 30, 120, 40)
+        pygame.draw.rect(tela, DOURADO, valor_fundo, border_radius=10)
+        pygame.draw.rect(tela, PRETO, valor_fundo.inflate(-4, -4), border_radius=10)
+        
         valor_texto = self.fonte_botao.render(f"{self.valor_aposta}", True, DOURADO)
-        valor_rect = valor_texto.get_rect(center=(LARGURA // 2, self.fundo_rect.bottom + 30))
+        valor_rect = valor_texto.get_rect(center=valor_fundo.center)
         tela.blit(valor_texto, valor_rect)
 
-        # Botões principais
+        # Botão jogar com efeito de brilho
+        pygame.draw.rect(tela, DOURADO, self.botao_jogar.rect.inflate(4, 4), border_radius=10)
         self.botao_jogar.desenhar(tela)
-        self.botao_voltar.desenhar(tela)
-
-        # Mostra o resultado se houver
+        
+        # Mostra o resultado abaixo do botão jogar
         if self.resultado:
             texto_resultado = self.fonte_info.render(self.resultado, True, VERDE if "ganhou" in self.resultado else VERMELHO)
-            texto_rect = texto_resultado.get_rect(center=(LARGURA // 2, ALTURA//2 - 180))
+            texto_rect = texto_resultado.get_rect(center=(LARGURA // 2, self.botao_jogar.rect.bottom + 30))
             tela.blit(texto_resultado, texto_rect)
+
+        self.botao_voltar.desenhar(tela)
+
+        # Mostra o saldo do jogador
+        saldo_texto = self.fonte_info.render(f"Saldo: {self.jogador.obter_saldo()} fichas", True, DOURADO)
+        saldo_rect = saldo_texto.get_rect(topleft=(20, 20))
+        tela.blit(saldo_texto, saldo_rect)
+
+        # Desenha tabela de pagamentos no canto superior direito
+        tabela_rect = pygame.Rect(LARGURA - 200, 20, 180, 240)
+        pygame.draw.rect(tela, DOURADO, tabela_rect, border_radius=10)
+        pygame.draw.rect(tela, PRETO, tabela_rect.inflate(-4, -4), border_radius=10)
+        
+        # Título da tabela
+        titulo_tabela = self.fonte_info.render("PAGAMENTOS", True, DOURADO)
+        titulo_rect = titulo_tabela.get_rect(center=(tabela_rect.centerx, tabela_rect.top + 20))
+        tela.blit(titulo_tabela, titulo_rect)
+        
+        # Lista de pagamentos
+        y_offset = 50
+        for simbolo, multiplicador in self.pagamentos.items():
+            # Desenha o símbolo
+            simbolo_img = pygame.transform.scale(self.simbolos_img[simbolo], (30, 30))
+            tela.blit(simbolo_img, (tabela_rect.left + 20, tabela_rect.top + y_offset))
+            
+            # Desenha o multiplicador
+            texto_mult = self.fonte_info.render(f"x{multiplicador}", True, DOURADO)
+            tela.blit(texto_mult, (tabela_rect.left + 70, tabela_rect.top + y_offset + 5))
+            
+            y_offset += 35
+        
+        # Botões de jogo com estado de auto-play
+        self.botao_jogar.desenhar(tela)
+        cor_auto = VERDE if self.auto_play_ativo else DOURADO
+        pygame.draw.rect(tela, cor_auto, self.botao_auto.rect.inflate(4, 4), border_radius=10)
+        self.botao_auto.desenhar(tela)
+
+        # Mostra contador de auto-play se ativo
+        if self.auto_play_ativo:
+            contador_texto = self.fonte_info.render(f"{self.contador_auto}", True, BRANCO)
+            contador_rect = contador_texto.get_rect(center=self.botao_auto.rect.center)
+            tela.blit(contador_texto, contador_rect)
 
     def atualizar(self):
         """Processa eventos e atualiza o estado da tela."""
@@ -166,6 +235,15 @@ class TelaFoxFever2:
                         self.girar_reels()
                     else:
                         self.resultado = "Saldo insuficiente!"
+                
+                # Auto-play button
+                if self.botao_auto.atualizar(evento):
+                    if not self.auto_play_ativo and self.jogador.obter_saldo() >= self.valor_aposta:
+                        self.auto_play_ativo = True
+                        self.contador_auto = 10  # 10 jogadas automáticas
+                    else:
+                        self.auto_play_ativo = False
+                        self.contador_auto = 0
             
             if self.botao_voltar.atualizar(evento):
                 return "salao"
@@ -190,12 +268,25 @@ class TelaFoxFever2:
                 self.reels = self.reels_final
                 self.verificar_resultado()
         
+        # Auto-play logic
+        if (self.auto_play_ativo and 
+            not self.animando and 
+            self.contador_auto > 0 and 
+            pygame.time.get_ticks() - self.ultimo_giro >= self.delay_auto):
+            
+            if self.jogador.obter_saldo() >= self.valor_aposta:
+                self.girar_reels()
+                self.contador_auto -= 1
+                self.ultimo_giro = pygame.time.get_ticks()
+            else:
+                self.auto_play_ativo = False
+                self.resultado = "Saldo insuficiente!"
+        
         return "foxfever2"
 
     def girar_reels(self):
         """Inicia o giro dos reels."""
-        if not self.animando:
-            #self.jogador.apostar(self.valor_aposta)
+        if not self.animando and self.jogador.apostar(self.valor_aposta):
             self.animando = True
             self.frames_animacao = 0
             
@@ -210,29 +301,50 @@ class TelaFoxFever2:
             self.reels_final = [[random.choice(self.simbolos) for _ in range(3)] for _ in range(3)]
             self.posicao_y = [0, 0, 0]
             self.resultado = ""
+        else:
+            self.resultado = "Saldo insuficiente!"
 
     def verificar_resultado(self):
         """Verifica as combinações vencedoras."""
         ganho_total = 0
         combinacoes = []
+        primeira_vitoria = True  # Controla se é a primeira vitória na rodada
 
         # Verifica linhas horizontais
         for i in range(3):
             linha = [self.reels[j][i] for j in range(3)]
             if len(set(linha)) == 1:  # Todos iguais
                 simbolo = linha[0]
-                ganho = self.valor_aposta * self.pagamentos[simbolo]
+                ganho_base = int(self.valor_aposta * self.pagamentos[simbolo])
+                
+                # Na primeira vitória, ganha o valor total
+                # Nas próximas, ganha apenas o lucro (ganho - aposta)
+                if primeira_vitoria:
+                    ganho = ganho_base
+                    primeira_vitoria = False
+                else:
+                    ganho = ganho_base - self.valor_aposta
+                
                 ganho_total += ganho
                 combinacoes.append(f"{simbolo}: {ganho}")
+                
             elif 'wild' in linha:  # Tem wild na linha
                 outros_simbolos = [s for s in linha if s != 'wild']
-                if outros_simbolos and len(set(outros_simbolos)) == 1:  # Todos os não-wild são iguais
+                if outros_simbolos and len(set(outros_simbolos)) == 1:
                     simbolo = outros_simbolos[0]
-                    ganho = self.valor_aposta * self.pagamentos[simbolo]
+                    ganho_base = int(self.valor_aposta * self.pagamentos[simbolo])
+                    
+                    # Mesmo tratamento para combinações com wild
+                    if primeira_vitoria:
+                        ganho = ganho_base
+                        primeira_vitoria = False
+                    else:
+                        ganho = ganho_base - self.valor_aposta
+                    
                     ganho_total += ganho
                     combinacoes.append(f"{simbolo} + WILD: {ganho}")
 
-        # Adiciona o ganho ao saldo do jogador
+        # Adiciona o ganho ao saldo do jogador se houver
         if ganho_total > 0:
             self.jogador.adicionar_fichas(ganho_total)
             combinacoes_str = ", ".join(combinacoes)

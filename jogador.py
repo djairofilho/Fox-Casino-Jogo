@@ -18,16 +18,18 @@ class Jogador:
         return self.saldo
     
     def adicionar_fichas(self, quantidade):
-        """Adiciona fichas ao saldo do jogador."""
+        """Adiciona fichas ao saldo do jogador e salva."""
         if quantidade > 0:
             self.saldo += quantidade
+            self.salvar_dados()  # Salva após adicionar fichas
             return True
         return False
     
     def remover_fichas(self, quantidade):
-        """Remove fichas do saldo se houver saldo suficiente."""
+        """Remove fichas do saldo se houver saldo suficiente e salva."""
         if self.saldo >= quantidade:
             self.saldo -= quantidade
+            self.salvar_dados()  # Salva após remover fichas
             return True
         return False
     
@@ -106,12 +108,12 @@ class Jogador:
             "nome": self.nome,
             "saldo": self.saldo,
             "data_criacao": self.data_criacao,
-            #"historico": self.historico
+            "ultima_atualizacao": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         }
         
         try:
-            with open(nome_arquivo, "w") as arquivo:
-                json.dump(dados, arquivo, indent=4)
+            with open(nome_arquivo, "w", encoding='utf-8') as arquivo:
+                json.dump(dados, arquivo, indent=4, ensure_ascii=False)
             return True
         except Exception as e:
             print(f"Erro ao salvar dados: {e}")
@@ -140,3 +142,11 @@ class Jogador:
         except Exception as e:
             print(f"Erro ao carregar dados: {e}")
             return False
+
+    def apostar(self, valor):
+        """Deduz o valor da aposta do saldo e salva."""
+        if valor <= self.saldo:
+            self.saldo -= valor
+            self.salvar_dados()  # Salva após apostar
+            return True
+        return False
