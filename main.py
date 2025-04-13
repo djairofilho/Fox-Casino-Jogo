@@ -6,8 +6,9 @@ from foxfever import TelaFoxFever
 from foxfever2 import TelaFoxFever2
 from salao1 import TelaSalao1
 from blackjack import TelaBlackjack  
-from ranking import TelaRanking 
-from jogador import Jogador  # Importando a nova classe
+from ranking import TelaRanking
+from foxwheel import TelaFoxWheel 
+from jogador import Jogador
 from config import LARGURA, ALTURA, FPS
 
 class Main:
@@ -45,7 +46,8 @@ class Main:
             "foxfever2": TelaFoxFever2(self.jogador),
             "salao1": TelaSalao1(self.jogador),
             "blackjack": TelaBlackjack(self.jogador),  
-            "ranking": TelaRanking(self.jogador)
+            "ranking": TelaRanking(self.jogador),
+            "foxwheel": TelaFoxWheel(self.jogador)
         }
 
     def game_loop(self):

@@ -26,7 +26,7 @@ class TelaSalao:
         
         # Botões dos jogos
         self.botao_blackjack = Botao(LARGURA // 4 - 150, ALTURA // 2, 300, 60, "BLACKJACK", self.fonte_botao)
-        self.botao_roleta = Botao(LARGURA * 3 // 4 - 150, ALTURA // 2, 300, 60, "ROLETA", self.fonte_botao)
+        self.botao_foxwheel = Botao(LARGURA * 3 // 4 - 150, ALTURA // 2, 300, 60, "FOX WHEEL", self.fonte_botao)
         self.botao_foxfever = Botao(LARGURA//2-150, ALTURA // 5, 300, 60, "FOX FEVER 2", self.fonte_botao)
         self.botao_voltar = Botao(LARGURA // 2 - 150, ALTURA - 100, 300, 60, "VOLTAR", self.fonte_botao)
         
@@ -43,8 +43,8 @@ class TelaSalao:
             if self.botao_blackjack.atualizar(evento):
                 return "blackjack"
             
-            if self.botao_roleta.atualizar(evento):
-                return "roleta"
+            if self.botao_foxwheel.atualizar(evento):
+                return "foxwheel"
             
             if self.botao_foxfever.atualizar(evento):
                 return "foxfever2"
@@ -83,7 +83,7 @@ class TelaSalao:
         
         # Desenha os botões
         self.botao_blackjack.desenhar(tela)
-        self.botao_roleta.desenhar(tela)
+        self.botao_foxwheel.desenhar(tela)
         self.botao_foxfever.desenhar(tela)
         self.botao_voltar.desenhar(tela)
         
@@ -93,13 +93,13 @@ class TelaSalao:
         # Desenha descrições dos jogos
         descricao_blackjack = self.fonte_botao.render("Jogue contra o dealer!", True, BRANCO)
         descricao_foxfever = self.fonte_botao.render("Raposa tá pagando!", True, BRANCO)
-        descricao_roleta = self.fonte_botao.render("Aposte na sua sorte!", True, BRANCO)
+        descricao_foxwheel = self.fonte_botao.render("Aposte na sua sorte!", True, BRANCO)
         
         # Posiciona as descrições abaixo dos botões
         desc_blackjack_rect = descricao_blackjack.get_rect(centerx=LARGURA // 4, top=ALTURA // 2 + 80)
-        desc_roleta_rect = descricao_roleta.get_rect(centerx=LARGURA * 3 // 4, top=ALTURA // 2 + 80)
+        desc_foxwheel_rect = descricao_foxwheel.get_rect(centerx=LARGURA * 3 // 4, top=ALTURA // 2 + 80)
         desc_foxfever_rect = descricao_foxfever.get_rect(centerx=LARGURA // 2, top=ALTURA // 5 + 80)
         
         tela.blit(descricao_foxfever, desc_foxfever_rect)
         tela.blit(descricao_blackjack, desc_blackjack_rect)
-        tela.blit(descricao_roleta, desc_roleta_rect)
+        tela.blit(descricao_foxwheel, desc_foxwheel_rect)
