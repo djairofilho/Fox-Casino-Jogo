@@ -59,7 +59,7 @@ class TelaFoxWheel:
         self.angulo_marcador = 0  # Começa em 0 graus (direita)
         
         # Valor da aposta
-        self.valor_aposta = 10
+        self.valor_aposta = 10.00
 
         # Carrega as imagens dos símbolos
         self.simbolos_img = {
@@ -144,9 +144,9 @@ class TelaFoxWheel:
             if not self.girando:
                 # Controles de aposta
                 if self.botao_aposta_menos.atualizar(evento):
-                    self.valor_aposta = max(5, self.valor_aposta - 5)
+                    self.valor_aposta = max(5, self.valor_aposta - 10)
                 if self.botao_aposta_mais.atualizar(evento):
-                    self.valor_aposta = self.valor_aposta + 5
+                    self.valor_aposta = self.valor_aposta + 10
                 if self.botao_dividir.atualizar(evento):
                     self.valor_aposta = max(5, self.valor_aposta // 2)
                 if self.botao_dobrar.atualizar(evento):
@@ -293,7 +293,7 @@ class TelaFoxWheel:
         x_centro = self.x_controles + (self.botao_dobrar.rect.right - self.botao_dividir.rect.left) // 2
         y_texto = self.botao_dobrar.rect.bottom + 30
         
-        texto_aposta = self.fonte_casino.render(f"APOSTA: {self.valor_aposta}", True, DOURADO)
+        texto_aposta = self.fonte_botao.render(f"APOSTA: {self.valor_aposta}", True, DOURADO)
         rect_aposta = texto_aposta.get_rect(center=(x_centro, y_texto))
         tela.blit(texto_aposta, rect_aposta)
         
@@ -312,7 +312,7 @@ class TelaFoxWheel:
 
     def girar_marcador(self):
         """Inicia o giro do marcador."""
-        if not self.girando and self.jogador.apostar(self.valor_aposta):
+        if not self.girando:
             self.girando = True
             self.velocidade_giro = random.uniform(20, 30)
             self.angulo_marcador = 0  # Reset para posição inicial
