@@ -114,7 +114,7 @@ class TelaRanking:
         tela.blit(self.titulo_texto, self.titulo_rect)
         
         # Mostra informações do jogador atual
-        saldo_texto = self.fonte_texto.render(f"Seu saldo: {self.jogador.obter_saldo()} fichas", True, DOURADO)
+        saldo_texto = self.fonte_texto.render(f"Seu saldo: {self.jogador.obter_saldo():.2f} fichas", True, DOURADO)
         saldo_rect = saldo_texto.get_rect(topright=(LARGURA - 20, 20))
         tela.blit(saldo_texto, saldo_rect)
 
