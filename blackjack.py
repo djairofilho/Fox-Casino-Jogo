@@ -102,7 +102,7 @@ class Mao:
         self.cartas = []
 
 class TelaBlackjack:
-    def __init__(self):
+    def __init__(self, jogador):
         # Inicialização das variáveis
         pygame.init()
         self.baralho = Baralho()

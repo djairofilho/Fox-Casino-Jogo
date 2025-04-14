@@ -3,9 +3,12 @@ from inicio import TelaInicio
 from salao import TelaSalao
 from roleta import TelaRoleta
 from foxfever import TelaFoxFever
+from foxfever2 import TelaFoxFever2
 from salao1 import TelaSalao1
 from blackjack import TelaBlackjack  
-from ranking import TelaRanking 
+from ranking import TelaRanking
+from foxwheel import TelaFoxWheel 
+from jogador import Jogador
 from config import LARGURA, ALTURA, FPS
 
 class Main:
@@ -13,19 +16,10 @@ class Main:
         """Inicializa os atributos principais do jogo."""
         self.tela = None
         self.relogio = None
-        self.telas = {
-            "inicio": TelaInicio(),
-            "salao": TelaSalao(),
-            "roleta": TelaRoleta(),
-            "foxfever": TelaFoxFever(),
-            "salao1": TelaSalao1(),
-            "blackjack": TelaBlackjack(),  
-            "ranking": TelaRanking()
-        }
+        self.jogador = Jogador()  # Inicializa um jogador vazio
+        self.telas = {}  # Será preenchido depois
         self.tela_atual = "inicio"
-        
         self.rodando = True
-
 
     def inicializa(self):
         """Inicializa o Pygame e configura a tela e o relógio."""
@@ -39,11 +33,22 @@ class Main:
     def game_loop(self):
         """Executa o loop principal do jogo."""
         while self.rodando:
-            proxima_tela = self.telas[self.tela_atual].atualizar()
-            if proxima_tela == "sair":
+            resultado = self.telas[self.tela_atual].atualizar()
+            
+            # Lidando com o caso especial da tela de início
+            if resultado == "sair":
                 self.rodando = False
-            elif proxima_tela != self.tela_atual:
-                self.tela_atual = proxima_tela
+            elif resultado != self.tela_atual:
+                if ":" in resultado:
+                    # Formato esperado: "salao:nome_do_jogador"
+                    tela, nome_jogador = resultado.split(":", 1)
+                    self.criar_jogador(nome_jogador)
+                    self.tela_atual = tela
+                else:
+                    # Se estiver entrando na tela de ranking, salva os dados do jogador
+                    if resultado == "ranking" and self.jogador.nome:
+                        self.telas["ranking"].carregar_ranking()  # Força atualização do ranking
+                    self.tela_atual = resultado
 
             self.telas[self.tela_atual].desenhar(self.tela)
             pygame.display.flip()
