@@ -46,6 +46,11 @@ class TelaFoxWheel:
         self.desaceleracao = 0.98
         self.resultado = ""
         
+        # Adicionar variáveis para rotação da roda
+        self.angulo_roda = 0
+        self.tempo_inicial_giro = 0
+        self.rodando = False
+        
         # Modificar as variáveis de animação para o marcador
         self.angulo_marcador = 0
         self.velocidade_giro = 0
@@ -158,14 +163,15 @@ class TelaFoxWheel:
                         self.simbolo_selecionado = simbolo
                         self.resultado = f"Simbolo selecionado: {simbolo.upper()}"
 
-                # Só permite girar se um símbolo foi selecionado
                 if self.botao_girar.atualizar(evento):
                     if self.simbolo_selecionado:
                         if self.jogador.obter_saldo() >= self.valor_aposta:
-                            # Realiza a aposta
                             if self.jogador.apostar(self.valor_aposta):
                                 self.resultado = f"Apostou {self.valor_aposta} fichas em {self.simbolo_selecionado.upper()}"
                                 self.girar_marcador()
+                                # Inicia a rotação da roda
+                                self.rodando = True
+                                self.tempo_inicial_giro = pygame.time.get_ticks()
                         else:
                             self.resultado = f"Saldo insuficiente! Necessario {self.valor_aposta} fichas"
                     else:
@@ -213,8 +219,23 @@ class TelaFoxWheel:
         overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 128))  # Preto com 50% de transparência (128 em 255)
         tela.blit(overlay, (0, 0))
-        # Desenha a roda estática (sem rotação)
-        tela.blit(self.imagem_roda, self.roda_rect)
+        
+        # Rotaciona a roda se estiver rodando
+        if self.rodando:
+            tempo_atual = pygame.time.get_ticks()
+            tempo_decorrido = (tempo_atual - self.tempo_inicial_giro) / 1000.0  # Converte para segundos
+            
+            if tempo_decorrido <= 3.0:  # Durante 3 segundos
+                # Calcula o ângulo baseado no tempo (720 graus = 2 voltas completas)
+                self.angulo_roda = (tempo_decorrido) * 360
+            else:
+                self.rodando = False
+                self.angulo_roda = 0
+        
+        # Rotaciona e desenha a roda
+        roda_rotacionada = pygame.transform.rotate(self.imagem_roda, -self.angulo_roda)
+        novo_rect = roda_rotacionada.get_rect(center=self.roda_rect.center)
+        tela.blit(roda_rotacionada, novo_rect)
 
         # Desenha os botões de símbolos
         for simbolo, botao in self.botoes_simbolos.items():
@@ -248,12 +269,12 @@ class TelaFoxWheel:
         
         # Desenha o triângulo do marcador
         pontos_marcador = [
-            (-20, 0),   # Ponta esquerda
-            (20, 0),    # Ponta direita
-            (0, 30)     # Base
+            (-30,0),
+            (15,15),
+            (15,-15),
         ]
         
-        # Rotaciona os pontos do marcador
+        # Rotaciona os pontos do marcador (matriz de rotação)
         pontos_rotacionados = []
         for px, py in pontos_marcador:
             x_rot = px * math.cos(angulo_rad) - py * math.sin(angulo_rad)
@@ -273,9 +294,6 @@ class TelaFoxWheel:
             True, BRANCO
         )
         tela.blit(debug_texto, (20, 60))
-        
-        # Mostra velocidade se estiver girando
-        
        
         vel_texto = self.fonte_info.render(
             f"Velocidade: {self.velocidade_giro:.2f}", 
