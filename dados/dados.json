@@ -33,5 +33,12 @@
         "data_criacao": "2025-04-14 10:45:53",
         "ultima_atualizacao": "2025-04-14 10:46:14",
         "historico": []
+    },
+    {
+        "nome": "lucas",
+        "saldo": 1021,
+        "data_criacao": "2025-04-14 11:00:50",
+        "ultima_atualizacao": "2025-04-14 11:01:00",
+        "historico": []
     }
 ]
