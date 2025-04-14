@@ -1,11 +1,11 @@
 import pygame
 import os
-from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAMINHO_IMAGENS
+from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAMINHO_IMAGENS, DOURADO_ESCURO, VINHO
 from components import Botao
 
 class BotaoJogo:
-    def __init__(self, x, y, largura, altura, texto, imagem_path, fonte, cor_texto=DOURADO):
-        """Inicializa um botão de jogo com ícone."""
+    def __init__(self, x, y, largura, altura, texto, imagem_path, fonte, cor_texto=DOURADO, cor_fundo=VINHO):
+
         self.rect = pygame.Rect(x, y, largura, altura)
         self.texto = texto
         self.fonte = fonte
@@ -18,7 +18,7 @@ class BotaoJogo:
         self.imagem_rect = self.imagem.get_rect(center=(x + largura//2, y + altura//2 - 15))
         
         self.cor_borda = DOURADO
-        self.cor_fundo = PRETO
+        self.cor_fundo = VINHO
         self.cor_hover = (80, 40, 0)  # Marrom escuro para hover
         self.hover = False
         self.ativo = True
@@ -73,10 +73,12 @@ class TelaSalao:
         self.titulo_texto = self.fonte_titulo.render("SALÃO PRINCIPAL", True, DOURADO)
         self.titulo_rect = self.titulo_texto.get_rect(center=(LARGURA // 2, 50))
         
+        # Aumenta o tamanho dos botões
+        largura_botao = 300  # Aumentado de 220
+        altura_botao = 400   # Aumentado de 280
+        
         # Calcula posições para os botões baseadas na largura da tela
         espaco_entre_botoes = 40
-        largura_botao = 220
-        altura_botao = 280
         posicao_y = ALTURA // 2 - altura_botao // 2
         
         # Calcula a largura total ocupada pelos 3 botões + 2 espaços
@@ -85,11 +87,11 @@ class TelaSalao:
         
         # Cria os botões com ícones para os jogos
         self.botao_blackjack = BotaoJogo(
-            posicao_x_inicial, 
+            posicao_x_inicial , 
             posicao_y, 
             largura_botao, 
             altura_botao, 
-            "BLACKJACK", 
+            "", 
             "assets/img/blackjack_icon.png", 
             self.fonte_botao
         )
@@ -99,7 +101,7 @@ class TelaSalao:
             posicao_y, 
             largura_botao, 
             altura_botao, 
-            "FOX FEVER", 
+            "", 
             "assets/img/foxfever_icon.png", 
             self.fonte_botao
         )
@@ -109,18 +111,15 @@ class TelaSalao:
             posicao_y, 
             largura_botao, 
             altura_botao, 
-            "ROLETA", 
+            "", 
             "assets/img/roleta_icon.png", 
-            self.fonte_botao
+            self.fonte_botao,
         )
         
-        # Botão para voltar
-        self.botao_voltar = Botao(LARGURA // 2 - 150, ALTURA - 80, 300, 60, "VOLTAR", self.fonte_botao)
+        # Botão para voltar 
+        self.botao_voltar = Botao(LARGURA // 2 - 180, ALTURA - 90, 360, 70, "VOLTAR", self.fonte_botao,cor_hover = DOURADO_ESCURO)
         
         # Descrições dos jogos
-        self.descricao_blackjack = self.fonte_descricao.render("Jogue contra o dealer!", True, BRANCO)
-        self.descricao_foxfever = self.fonte_descricao.render("Raposa tá pagando!", True, BRANCO)
-        self.descricao_foxwheel = self.fonte_descricao.render("Aposte na sua sorte!", True, BRANCO)
 
     def atualizar(self):
         """Processa eventos e atualiza o estado da tela do salão."""
@@ -168,20 +167,9 @@ class TelaSalao:
         self.botao_foxwheel.desenhar(tela)
         
         # Desenha as descrições abaixo dos botões
-        descricao_blackjack_rect = self.descricao_blackjack.get_rect(
-            center=(self.botao_blackjack.rect.centerx, self.botao_blackjack.rect.bottom + 30)
-        )
-        descricao_foxfever_rect = self.descricao_foxfever.get_rect(
-            center=(self.botao_foxfever.rect.centerx, self.botao_foxfever.rect.bottom + 30)
-        )
-        descricao_foxwheel_rect = self.descricao_foxwheel.get_rect(
-            center=(self.botao_foxwheel.rect.centerx, self.botao_foxwheel.rect.bottom + 30)
-        )
         
-        tela.blit(self.descricao_blackjack, descricao_blackjack_rect)
-        tela.blit(self.descricao_foxfever, descricao_foxfever_rect)
-        tela.blit(self.descricao_foxwheel, descricao_foxwheel_rect)
+        
+
         
         # Desenha o botão de voltar
         self.botao_voltar.desenhar(tela)
-
