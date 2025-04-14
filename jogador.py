@@ -35,30 +35,17 @@ class Jogador:
     
     def registrar_resultado(self, jogo, aposta, resultado):
         """Registra o resultado de um jogo no histórico do jogador."""
-        #timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        
-        # # Calcula ganho/perda
-        # ganho = 0
-        # if resultado == "vitoria":
-        #     # O valor do ganho depende do jogo e já foi adicionado ao saldo antes
-        #     ganho = aposta  # Simplificação, o ganho real pode variar
-        # elif resultado == "derrota":
-        #     ganho = -aposta
-        
         # registro = {
-        #     "timestamp": timestamp,
         #     "jogo": jogo,
         #     "aposta": aposta,
         #     "resultado": resultado,
-        #     "ganho": ganho,
-        #     "saldo_apos": self.saldo
+        #     "saldo_final": self.saldo,
+        #     "data": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         # }
-        
         #self.historico.append(registro)
-        self.salvar_dados()  # Salva após cada registro
-        
+        self.salvar_dados()
         return True
-    
+
     def obter_historico(self, limite=10):
         """Retorna os últimos N registros do histórico."""
         return self.historico[-limite:] if limite > 0 else self.historico
@@ -96,49 +83,73 @@ class Jogador:
         }
     
     def salvar_dados(self):
-        """Salva os dados do jogador em um arquivo JSON."""
-        # Cria o diretório de dados se não existir
+        """Salva os dados do jogador em um arquivo JSON único."""
         if not os.path.exists("dados"):
             os.makedirs("dados")
         
-        # Nome do arquivo baseado no nome do jogador (limpo)
-        nome_arquivo = f"dados/{self.nome.lower().replace(' ', '_')}.json"
+        nome_arquivo = "dados/dados.json"
         
-        dados = {
+        # Carrega dados existentes ou cria lista vazia
+        todos_dados = []
+        if os.path.exists(nome_arquivo):
+            try:
+                with open(nome_arquivo, "r", encoding='utf-8') as arquivo:
+                    todos_dados = json.load(arquivo)
+            except json.JSONDecodeError:
+                todos_dados = []
+        
+        # Procura e atualiza dados do jogador atual
+        dados_jogador = {
             "nome": self.nome,
             "saldo": self.saldo,
             "data_criacao": self.data_criacao,
-            "ultima_atualizacao": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            "ultima_atualizacao": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "historico": self.historico
         }
         
+        # Atualiza ou adiciona dados do jogador
+        jogador_encontrado = False
+        for i, dados in enumerate(todos_dados):
+            if dados.get("nome") == self.nome:
+                todos_dados[i] = dados_jogador
+                jogador_encontrado = True
+                break
+        
+        if not jogador_encontrado:
+            todos_dados.append(dados_jogador)
+        
+        # Salva todos os dados
         try:
             with open(nome_arquivo, "w", encoding='utf-8') as arquivo:
-                json.dump(dados, arquivo, indent=4, ensure_ascii=False)
+                json.dump(todos_dados, arquivo, indent=4, ensure_ascii=False)
             return True
         except Exception as e:
             print(f"Erro ao salvar dados: {e}")
             return False
     
     def carregar_dados(self):
-        """Carrega os dados do jogador de um arquivo JSON."""
+        """Carrega os dados do jogador do arquivo JSON único."""
         if not self.nome:
             return False
         
-        nome_arquivo = f"dados/{self.nome.lower().replace(' ', '_')}.json"
+        nome_arquivo = "dados/dados.json"
         
         if not os.path.exists(nome_arquivo):
             return False
         
         try:
-            with open(nome_arquivo, "r") as arquivo:
-                dados = json.load(arquivo)
+            with open(nome_arquivo, "r", encoding='utf-8') as arquivo:
+                todos_dados = json.load(arquivo)
                 
-                self.nome = dados.get("nome", self.nome)
-                self.saldo = dados.get("saldo", self.saldo)
-                self.data_criacao = dados.get("data_criacao", self.data_criacao)
-                self.historico = dados.get("historico", [])
-                
-            return True
+                # Procura dados do jogador atual
+                for dados in todos_dados:
+                    if dados.get("nome") == self.nome:
+                        self.saldo = dados.get("saldo", self.saldo)
+                        self.data_criacao = dados.get("data_criacao", self.data_criacao)
+                        self.historico = dados.get("historico", [])
+                        return True
+                        
+            return False
         except Exception as e:
             print(f"Erro ao carregar dados: {e}")
             return False

@@ -34,59 +34,39 @@ class TelaRanking:
         self.carregar_ranking()
 
     def carregar_ranking(self):
-        """Carrega o ranking do arquivo JSON e atualiza com dados do jogador atual."""
+        """Carrega o ranking do arquivo dados.json."""
         try:
-            # Cria o diretório para o arquivo se não existir
-            ranking_dir = os.path.dirname('ranking.json')
-            if ranking_dir and not os.path.exists(ranking_dir):
-                os.makedirs(ranking_dir)
+            nome_arquivo = "dados/dados.json"
             
-            # Carrega ou inicializa o ranking
-            if os.path.exists('ranking.json'):
-                with open('ranking.json', 'r', encoding='utf-8') as arquivo:
-                    try:
-                        self.ranking_data = json.load(arquivo)
-                    except json.JSONDecodeError:
-                        print("Arquivo de ranking corrompido. Criando novo ranking.")
-                        self.ranking_data = []
-            else:
+            if not os.path.exists(nome_arquivo):
                 self.ranking_data = []
+                return
             
-            # Atualiza ou adiciona o jogador atual
-            if self.jogador.nome and self.jogador.obter_saldo() > 0:
-                # Remove entrada antiga do jogador se existir
-                self.ranking_data = [x for x in self.ranking_data if x[0] != self.jogador.nome]
-                # Adiciona entrada atualizada
-                self.ranking_data.append([self.jogador.nome, self.jogador.obter_saldo()])
-            
-            # Ordena o ranking por pontuação
-            self.ranking_data.sort(key=lambda x: int(x[1]), reverse=True)
-            
-            # Mantém apenas os top 10
-            self.ranking_data = self.ranking_data[:10]
-            
-            # Salva o ranking atualizado
-            self.salvar_ranking()
-            
+            with open(nome_arquivo, 'r', encoding='utf-8') as arquivo:
+                try:
+                    dados_jogadores = json.load(arquivo)
+                    
+                    # Extrai nome e saldo de cada jogador
+                    self.ranking_data = [[jogador["nome"], jogador["saldo"]] 
+                                       for jogador in dados_jogadores]
+                    
+                    # Ordena o ranking por saldo
+                    self.ranking_data.sort(key=lambda x: int(x[1]), reverse=True)
+                    
+                    # Mantém apenas os top 10
+                    self.ranking_data = self.ranking_data[:10]
+                    
+                except json.JSONDecodeError:
+                    print("Arquivo de dados corrompido.")
+                    self.ranking_data = []
+                    
         except Exception as e:
             print(f"Erro ao carregar ranking: {e}")
             self.ranking_data = []
 
     def salvar_ranking(self):
-        """Salva o ranking em um arquivo JSON."""
-        try:
-            # Garante que os dados são serializáveis
-            dados_para_salvar = []
-            for entrada in self.ranking_data:
-                nome = str(entrada[0])
-                pontos = int(entrada[1])
-                dados_para_salvar.append([nome, pontos])
-            
-            # Salva o arquivo com encoding UTF-8
-            with open('ranking.json', 'w', encoding='utf-8') as arquivo:
-                json.dump(dados_para_salvar, arquivo, ensure_ascii=False, indent=2)
-        except Exception as e:
-            print(f"Erro ao salvar ranking: {e}")
+        """Método removido pois os dados são salvos pela classe Jogador"""
+        pass
 
     def atualizar(self):
         """Processa eventos e atualiza o estado da tela de ranking."""

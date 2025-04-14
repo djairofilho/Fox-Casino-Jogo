@@ -1,0 +1,37 @@
+[
+    {
+        "nome": "Deric",
+        "saldo": 1016,
+        "data_criacao": "2025-04-14 10:20:50",
+        "ultima_atualizacao": "2025-04-14 10:20:54",
+        "historico": []
+    },
+    {
+        "nome": "Ramon",
+        "saldo": 1008,
+        "data_criacao": "2025-04-14 10:22:14",
+        "ultima_atualizacao": "2025-04-14 10:22:18",
+        "historico": []
+    },
+    {
+        "nome": "a",
+        "saldo": 1004,
+        "data_criacao": "2025-04-14 10:27:33",
+        "ultima_atualizacao": "2025-04-14 10:28:12",
+        "historico": []
+    },
+    {
+        "nome": "vapo",
+        "saldo": 990,
+        "data_criacao": "2025-04-14 10:45:34",
+        "ultima_atualizacao": "2025-04-14 10:45:39",
+        "historico": []
+    },
+    {
+        "nome": "Roger",
+        "saldo": 980.0,
+        "data_criacao": "2025-04-14 10:45:53",
+        "ultima_atualizacao": "2025-04-14 10:46:14",
+        "historico": []
+    }
+]
