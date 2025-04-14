@@ -105,12 +105,12 @@ class TelaBlackjack:
     def __init__(self, jogador):
         # Inicialização das variáveis
         pygame.init()
+        self.jogador = jogador  # Armazena referência do jogador
         self.baralho = Baralho()
         self.mao_jogador = Mao()
         self.mao_dealer = Mao()
         self.estado_jogo = "aguardando_aposta"
         self.resultado = None
-        self.saldo = 1000
         self.aposta_atual = 0
         
         self.fonte = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 20)
@@ -205,9 +205,10 @@ class TelaBlackjack:
             self.botao_nova_rodada.set_ativo(False)
             
             # Desativa botões de aposta com valor maior que o saldo
-            self.botao_aposta_10.set_ativo(self.saldo >= 10)
-            self.botao_aposta_50.set_ativo(self.saldo >= 50)
-            self.botao_aposta_100.set_ativo(self.saldo >= 100)
+            saldo = self.jogador.obter_saldo()
+            self.botao_aposta_10.set_ativo(saldo >= 10)
+            self.botao_aposta_50.set_ativo(saldo >= 50)
+            self.botao_aposta_100.set_ativo(saldo >= 100)
             
         elif self.estado_jogo == "jogando":
             self.botao_hit.set_ativo(True)
@@ -245,9 +246,9 @@ class TelaBlackjack:
         self.atualizar_estado_botoes()
         
     def realizar_aposta(self, valor):
-        if valor <= self.saldo and self.estado_jogo == "aguardando_aposta":
+        if self.jogador.obter_saldo() >= valor and self.estado_jogo == "aguardando_aposta":
             self.aposta_atual = valor
-            self.saldo -= valor
+            self.jogador.apostar(valor)
             self.iniciar_jogo()
             return True
         return False
@@ -290,10 +291,17 @@ class TelaBlackjack:
         self.resultado = resultado
         
         if resultado == "vitoria":
-            self.saldo += self.aposta_atual * 2
-        elif resultado == "empate":  # Adicionado o caso de empate
-            self.saldo += self.aposta_atual  # Devolve a aposta em caso de empate
+            ganho = self.aposta_atual * 2
+            self.jogador.adicionar_fichas(ganho)
+            self.jogador.registrar_resultado("blackjack", self.aposta_atual, "vitoria")
+        elif resultado == "empate":
+            self.jogador.adicionar_fichas(self.aposta_atual)  # Devolve a aposta em caso de empate
+            self.jogador.registrar_resultado("blackjack", self.aposta_atual, "empate")
+        else:
+            self.jogador.registrar_resultado("blackjack", self.aposta_atual, "derrota")
         
+        # Salva os dados do jogador após cada rodada
+        self.jogador.salvar_dados()
         self.atualizar_estado_botoes()
     
     def nova_rodada(self):
@@ -362,7 +370,7 @@ class TelaBlackjack:
         self.desenhar_painel(tela, 20, 15, 200, 70, ROXO_ESCURO, ROXO_NEON)
         
         # Desenhar informações do jogo com efeito brilhante
-        saldo_texto = self.fonte.render(f"SALDO: ${self.saldo}", True, DOURADO)
+        saldo_texto = self.fonte.render(f"SALDO: ${self.jogador.saldo}", True, DOURADO)
         tela.blit(saldo_texto, (30, 25))
         
         aposta_texto = self.fonte.render(f"APOSTA: ${self.aposta_atual}", True, AZUL_NEON)
