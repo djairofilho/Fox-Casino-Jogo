@@ -29,7 +29,25 @@ class Main:
         pygame.display.set_caption("Casino Fox")
         self.relogio = pygame.time.Clock()
         pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND) 
+        self.telas = {"inicio": TelaInicio(self.jogador)}
 
+    def criar_jogador(self, nome):
+         """Cria um jogador e inicializa todas as telas com a referência do jogador."""
+         self.jogador = Jogador(nome)
+         
+         # Agora inicializamos as outras telas com a referência do jogador
+         self.telas = {
+             "inicio": TelaInicio(self.jogador),  # Atualiza a tela de início com o novo jogador
+             "salao": TelaSalao(self.jogador),
+             "roleta": TelaRoleta(self.jogador),
+             "foxfever": TelaFoxFever(self.jogador),
+             "foxfever2": TelaFoxFever2(self.jogador),
+             "salao1": TelaSalao1(self.jogador),
+             "blackjack": TelaBlackjack(self.jogador),  
+             "foxwheel": TelaFoxWheel(self.jogador),
+             "ranking": TelaRanking(self.jogador)
+         }
+    
     def game_loop(self):
         """Executa o loop principal do jogo."""
         while self.rodando:
