@@ -34,7 +34,7 @@ class Main:
         self.tela = pygame.display.set_mode((LARGURA, ALTURA))
         pygame.display.set_caption("Casino Fox")
         self.relogio = pygame.time.Clock()
-        pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
+        pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND) 
 
     def game_loop(self):
         """Executa o loop principal do jogo."""
