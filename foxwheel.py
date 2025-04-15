@@ -12,6 +12,13 @@ class TelaFoxWheel:
 
         if not pygame.font.get_init():
             pygame.font.init()
+            
+        # Inicializa o sistema de som se ainda não estiver inicializado
+        if not pygame.mixer.get_init():
+            pygame.mixer.init()
+            
+        # Carrega o som da roda
+        self.som_wheel = pygame.mixer.Sound("assets/som/som_wheel.mp3")
 
         # Carrega a imagem de fundo
         self.imagem_fundo = pygame.image.load("assets/img/fundo_wheel.png")
@@ -190,7 +197,7 @@ class TelaFoxWheel:
                 
                 # Calcula resultado
                 angulo_atual = self.angulo_marcador % 360
-                posicao_final = int(angulo_atual // 36)
+                posicao_final = round(angulo_atual // 36)
                 simbolo_resultado = self.simbolos[posicao_final]
                 
                 # Verifica o resultado e aplica as recompensas
@@ -225,7 +232,7 @@ class TelaFoxWheel:
             tempo_atual = pygame.time.get_ticks()
             tempo_decorrido = (tempo_atual - self.tempo_inicial_giro) / 1000.0  # Converte para segundos
             
-            if tempo_decorrido <= 3.0:  # Durante 3 segundos
+            if tempo_decorrido <= 4.0:  # Durante 3 segundos
                 # Calcula o ângulo baseado no tempo (720 graus = 2 voltas completas)
                 self.angulo_roda = (tempo_decorrido) * 360
             else:
@@ -286,7 +293,7 @@ class TelaFoxWheel:
 
         # Debug: mostra informações do marcador
         angulo_atual = self.angulo_marcador % 360
-        posicao_atual = int(angulo_atual // 36)
+        posicao_atual = round(angulo_atual // 36)
         simbolo_atual = self.simbolos[posicao_atual]
         
         debug_texto = self.fonte_info.render(
@@ -332,5 +339,7 @@ class TelaFoxWheel:
         """Inicia o giro do marcador."""
         if not self.girando:
             self.girando = True
-            self.velocidade_giro = random.uniform(20, 30)
+            self.velocidade_giro = random.uniform(40,60)
             self.angulo_marcador = 0  # Reset para posição inicial
+            # Toca o som quando começa a girar
+            self.som_wheel.play()
