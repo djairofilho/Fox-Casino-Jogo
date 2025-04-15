@@ -232,7 +232,7 @@ class TelaFoxWheel:
             tempo_atual = pygame.time.get_ticks()
             tempo_decorrido = (tempo_atual - self.tempo_inicial_giro) / 1000.0  # Converte para segundos
             
-            if tempo_decorrido <= 3.0:  # Durante 3 segundos
+            if tempo_decorrido <= 4.0:  # Durante 3 segundos
                 # Calcula o ângulo baseado no tempo (720 graus = 2 voltas completas)
                 self.angulo_roda = (tempo_decorrido) * 360
             else:
