@@ -27,6 +27,7 @@ VERMELHO_ESCURO = (153, 27, 30)
 VERDE_BALATRO = (31, 160, 85)
 MARROM = (139, 69, 19) 
 MARROM_ESCURO = (101, 67, 33)  
+VINHO = (53, 25, 25)
 
 # Caminhos para assets
 CAMINHO_IMAGENS = "assets/img/"
