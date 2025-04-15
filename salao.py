@@ -170,7 +170,15 @@ class TelaSalao:
             "assets/img/roleta_icon.png", 
             self.fonte_botao,
         )
-        
+        self.botao_ranking = BotaoJogo(
+            1050 ,
+            30,
+            200,
+            60,
+            "Ranking",
+            "assets/img/tela_vinho.jpg",
+            self.fonte_botao,
+				)
         # Botão para voltar 
         self.botao_voltar = Botao(LARGURA // 2 - 180, ALTURA - 90, 360, 70, "VOLTAR", self.fonte_botao,cor_hover = DOURADO_ESCURO)
         
@@ -194,6 +202,9 @@ class TelaSalao:
             
             if self.botao_voltar.atualizar(evento):
                 return "inicio"
+            
+            if self.botao_ranking.atualizar(evento):
+                return "ranking"
         
         # Continua na mesma tela
         return "salao"
@@ -220,6 +231,7 @@ class TelaSalao:
         self.botao_blackjack.desenhar(tela)
         self.botao_foxfever.desenhar(tela)
         self.botao_foxwheel.desenhar(tela)
+        self.botao_ranking.desenhar(tela)
         
         # Desenha as descrições abaixo dos botões
         
