@@ -13,6 +13,13 @@ class TelaFoxFever2:
 
         if not pygame.font.get_init():
             pygame.font.init()
+            
+        # Inicializa o sistema de som se ainda não estiver inicializado
+        if not pygame.mixer.get_init():
+            pygame.mixer.init()
+            
+        # Carrega o som da slot machine
+        self.som_slot = pygame.mixer.Sound("assets/som/som_slot_machine.wav")
 
         # Carrega a imagem de fundo e define tamanho
         imagem_original = pygame.image.load("assets/img/fundofever.png")
@@ -81,7 +88,7 @@ class TelaFoxFever2:
         # Variáveis de animação
         self.animando = False
         self.frames_animacao = 0
-        self.max_frames = 45
+        self.max_frames = 90
         self.velocidade_spin = [15, 20, 25]
         self.posicao_y = [0, 0, 0]
         
@@ -269,7 +276,7 @@ class TelaFoxFever2:
                 self.posicao_y[i] += self.velocidade_spin[i]
                 
                 # Reseta posição se passar do limite e rotaciona os símbolos
-                if self.posicao_y[i] >= 80:
+                if self.posicao_y[i] >= 30:
                     self.posicao_y[i] = 0
                     # Rotaciona a lista de símbolos para criar efeito de movimento contínuo
                     self.reels_animacao[i] = self.reels_animacao[i][1:] + [self.reels_animacao[i][0]]
@@ -304,6 +311,9 @@ class TelaFoxFever2:
         if not self.animando and self.verificar_saldo():
             # Realiza a aposta
             if self.jogador.apostar(self.valor_aposta):
+                # Toca o som da slot machine
+                self.som_slot.play()
+                
                 self.animando = True
                 self.frames_animacao = 0
                 

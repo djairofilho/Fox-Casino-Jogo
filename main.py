@@ -25,10 +25,18 @@ class Main:
         """Inicializa o Pygame e configura a tela e o relógio."""
         pygame.init()
         pygame.font.init()
+        pygame.mixer.init()  # Inicializa o sistema de som
+        
         self.tela = pygame.display.set_mode((LARGURA, ALTURA))
         pygame.display.set_caption("Casino Fox")
         self.relogio = pygame.time.Clock()
-        pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND) 
+        pygame.mouse.set_cursor(pygame.SYSTEM_CURSOR_HAND)
+        
+        # Configura e inicia a música de fundo
+        pygame.mixer.music.load("assets/som/Pixelated_Dreams_1.mp3")
+        pygame.mixer.music.set_volume(0.5)  # Define o volume para 50%
+        pygame.mixer.music.play(-1)  # -1 faz a música tocar em loop infinito
+        
         self.telas = {"inicio": TelaInicio(self.jogador)}
 
     def criar_jogador(self, nome):
