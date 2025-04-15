@@ -15,9 +15,9 @@
     },
     {
         "nome": "a",
-        "saldo": 1034.0,
+        "saldo": 1061.0,
         "data_criacao": "2025-04-14 10:27:33",
-        "ultima_atualizacao": "2025-04-14 15:39:33",
+        "ultima_atualizacao": "2025-04-14 17:07:51",
         "historico": []
     },
     {
@@ -36,9 +36,16 @@
     },
     {
         "nome": "lucas",
-        "saldo": 1021,
+        "saldo": 419.0,
         "data_criacao": "2025-04-14 11:00:50",
-        "ultima_atualizacao": "2025-04-14 11:01:00",
+        "ultima_atualizacao": "2025-04-14 16:59:37",
+        "historico": []
+    },
+    {
+        "nome": "aaa",
+        "saldo": 4,
+        "data_criacao": "2025-04-14 17:04:06",
+        "ultima_atualizacao": "2025-04-14 17:06:17",
         "historico": []
     }
 ]
