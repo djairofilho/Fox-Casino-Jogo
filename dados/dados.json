@@ -15,9 +15,9 @@
     },
     {
         "nome": "a",
-        "saldo": 1004,
+        "saldo": 1095.0,
         "data_criacao": "2025-04-14 10:27:33",
-        "ultima_atualizacao": "2025-04-14 10:28:12",
+        "ultima_atualizacao": "2025-04-15 11:05:20",
         "historico": []
     },
     {
@@ -60,6 +60,62 @@
         "saldo": 500,
         "data_criacao": "2025-04-14 15:01:33",
         "ultima_atualizacao": "2025-04-14 15:04:44",
+        "historico": []
+    },
+    {
+        "nome": "Deric1",
+        "saldo": 998,
+        "data_criacao": "2025-04-15 10:20:49",
+        "ultima_atualizacao": "2025-04-15 10:21:41",
+        "historico": []
+    },
+    {
+        "nome": "ab",
+        "saldo": 1017,
+        "data_criacao": "2025-04-15 10:37:46",
+        "ultima_atualizacao": "2025-04-15 10:38:02",
+        "historico": []
+    },
+    {
+        "nome": "av",
+        "saldo": 1014,
+        "data_criacao": "2025-04-15 10:40:28",
+        "ultima_atualizacao": "2025-04-15 10:41:35",
+        "historico": []
+    },
+    {
+        "nome": "af",
+        "saldo": 1010,
+        "data_criacao": "2025-04-15 10:54:19",
+        "ultima_atualizacao": "2025-04-15 10:54:57",
+        "historico": []
+    },
+    {
+        "nome": "g",
+        "saldo": 998,
+        "data_criacao": "2025-04-15 10:59:38",
+        "ultima_atualizacao": "2025-04-15 10:59:57",
+        "historico": []
+    },
+    {
+        "nome": "ak",
+        "saldo": 1004,
+        "data_criacao": "2025-04-15 11:05:36",
+        "ultima_atualizacao": "2025-04-15 11:05:41",
+        "historico": []
+    },
+    {
+        "nome": "aa",
+        "saldo": 970,
+        "data_criacao": "2025-04-15 11:05:55",
+        "ultima_atualizacao": "2025-04-15 11:06:04",
+        "historico": []
+    },
+    {
+        "nome": "h",
+        "saldo": 949,
+        "data_criacao": "2025-04-15 11:06:22",
+        "ultima_atualizacao": "2025-04-15 11:06:43",
         "historico": []
     }
 ]
