@@ -1,0 +1,16 @@
+[
+    {
+        "nome": "ag",
+        "saldo": 980.0,
+        "data_criacao": "2025-04-15 11:25:35",
+        "ultima_atualizacao": "2025-04-15 11:25:57",
+        "historico": []
+    },
+    {
+        "nome": "aa",
+        "saldo": 1140.0,
+        "data_criacao": "2025-04-15 11:27:04",
+        "ultima_atualizacao": "2025-04-15 11:31:38",
+        "historico": []
+    }
+]
