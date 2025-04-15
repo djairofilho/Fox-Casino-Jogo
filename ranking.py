@@ -10,25 +10,21 @@ class TelaRanking:
         # Armazena a referência do jogador
         self.jogador = jogador
         
-        # Inicializa o módulo de fonte
-        if not pygame.font.get_init():
-            pygame.font.init()
-        
         # Carrega a imagem de fundo
-        self.imagem_fundo = pygame.image.load("assets/img/ranking.jpg")
+        self.imagem_fundo = pygame.image.load("assets/img/fundo_ranking_transparente.png")
         self.imagem_fundo = pygame.transform.scale(self.imagem_fundo, (LARGURA, ALTURA))
         
         # Inicializa as fontes
-        self.fonte_titulo = pygame.font.SysFont("arial", 48, bold=True)
-        self.fonte_texto = pygame.font.SysFont("arial", 36)
-        self.fonte_ranking = pygame.font.SysFont("arial", 32)
+        self.fonte_titulo = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 48)
+        self.fonte_texto = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 36)
+        self.fonte_ranking = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 32)
         
         # Título do ranking
         self.titulo_texto = self.fonte_titulo.render("RANKING DOS JOGADORES", True, DOURADO)
         self.titulo_rect = self.titulo_texto.get_rect(center=(LARGURA // 2, 50))
         
         # Botão de voltar
-        self.botao_voltar = Botao(20, ALTURA - 80, 200, 50, "VOLTAR", self.fonte_texto)
+        self.botao_voltar = Botao(400, ALTURA - 98, 400, 70, "VOLTAR", self.fonte_texto)
         
         # Carrega o ranking do arquivo
         self.carregar_ranking()
@@ -64,9 +60,6 @@ class TelaRanking:
             print(f"Erro ao carregar ranking: {e}")
             self.ranking_data = []
 
-    def salvar_ranking(self):
-        """Método removido pois os dados são salvos pela classe Jogador"""
-        pass
 
     def atualizar(self):
         """Processa eventos e atualiza o estado da tela de ranking."""
@@ -76,42 +69,20 @@ class TelaRanking:
                 return "sair"
             
             if self.botao_voltar.atualizar(evento):
-                return "salao1"
+                return "salao"
         
         return "ranking"
 
     def desenhar(self, tela):
         """Desenha todos os elementos da tela de ranking."""
-        # Desenha o fundo
-        tela.blit(self.imagem_fundo, (0, 0))
-        
-        # Adiciona overlay semi-transparente
-        overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 128))
-        tela.blit(overlay, (0, 0))
-        
-        # Desenha o título
-        tela.blit(self.titulo_texto, self.titulo_rect)
-        
-        # Mostra informações do jogador atual
-        saldo_texto = self.fonte_texto.render(f"      Saldo: {self.jogador.obter_saldo():.2f} fichas", True, DOURADO)
-        saldo_rect = saldo_texto.get_rect(topright=(LARGURA - 20, 20))
-        tela.blit(saldo_texto, saldo_rect)
 
         # Desenha o quadro do ranking
-        ranking_rect = pygame.Rect(LARGURA//2 - 300, 100, 600, 500)
+        ranking_rect = pygame.Rect(LARGURA//2 - 645, 155, 695, 450)
         pygame.draw.rect(tela, DOURADO, ranking_rect, border_radius=15)
         pygame.draw.rect(tela, PRETO, ranking_rect.inflate(-4, -4), border_radius=15)
         
-        # Desenha cabeçalho
-        header = self.fonte_ranking.render("Posição    Jogador    Fichas", True, DOURADO)
-        header_rect = header.get_rect(center=(LARGURA//2, 140))
-        tela.blit(header, header_rect)
-        
-        # Desenha linha separadora
-        pygame.draw.line(tela, DOURADO, 
-                        (ranking_rect.left + 20, 170),
-                        (ranking_rect.right - 20, 170), 2)
+        #desenha o fundo pro braço da raposa cobrir o ranking
+        tela.blit(self.imagem_fundo, (0, 0))
         
         # Desenha ranking
         for i, (nome, pontos) in enumerate(self.ranking_data):
