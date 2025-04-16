@@ -3,12 +3,14 @@ import random
 import math
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, DOURADO_ESCURO
 from components import Botao
+from sprite_animation import SpriteAnimado
 
 class TelaFoxWheel:
     def __init__(self, jogador):
         """Inicializa a tela do Fox Wheel."""
         # Armazena a referência do jogador
         self.jogador = jogador
+        self.win = False
 
         if not pygame.font.get_init():
             pygame.font.init()
@@ -19,7 +21,7 @@ class TelaFoxWheel:
             
         # Carrega o som da roda
         self.som_wheel = pygame.mixer.Sound("assets/som/som_wheel.mp3")
-
+        
         # Carrega a imagem de fundo
         self.imagem_fundo = pygame.image.load("assets/img/fundo_wheel.png")
         self.imagem_fundo = pygame.transform.scale(self.imagem_fundo, (LARGURA, ALTURA))
@@ -32,6 +34,12 @@ class TelaFoxWheel:
         self.roda_rect = self.imagem_roda.get_rect()
         self.roda_rect.centerx = LARGURA // 2
         self.roda_rect.top = 50
+        
+        # Cria o sprite de vitória
+        self.sprite_vitoria = SpriteAnimado(
+            posicao=(self.roda_rect.centerx, self.roda_rect.centery),
+            tamanho=(500, 500)
+        )
 
         # Inicializa as fontes
         self.fonte_titulo = pygame.font.SysFont("arial", 48, bold=True)
@@ -205,7 +213,12 @@ class TelaFoxWheel:
                     ganho = self.valor_aposta * self.pagamentos[simbolo_resultado]
                     self.jogador.adicionar_fichas(ganho)
                     self.resultado = f"GANHOU! {ganho} fichas (x{self.pagamentos[simbolo_resultado]})"
+
+                    self.win = True
+                    # Inicia a animação de vitória
+                    self.sprite_vitoria.tocar()
                 else:
+                    self.win = False
                     self.resultado = f"Perdeu! Caiu em {simbolo_resultado.upper()}"
                 
                 # Registra o resultado
@@ -226,7 +239,7 @@ class TelaFoxWheel:
         overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
         overlay.fill((0, 0, 0, 128))  # Preto com 50% de transparência (128 em 255)
         tela.blit(overlay, (0, 0))
-        
+
         # Rotaciona a roda se estiver rodando
         if self.rodando:
             tempo_atual = pygame.time.get_ticks()
@@ -335,6 +348,15 @@ class TelaFoxWheel:
             rect_resultado = texto_resultado.get_rect(center=(LARGURA // 2, ALTURA - 100))
             tela.blit(texto_resultado, rect_resultado)
 
+        if self.win:
+            # Atualiza e desenha o sprite de vitória se estiver ativo
+            if self.sprite_vitoria.esta_tocando:
+                
+                self.sprite_vitoria.atualiza(pygame.time.get_ticks())
+                self.sprite_vitoria.desenha(tela)
+            
+        
+
     def girar_marcador(self):
         """Inicia o giro do marcador."""
         if not self.girando:
@@ -343,3 +365,5 @@ class TelaFoxWheel:
             self.angulo_marcador = 0  # Reset para posição inicial
             # Toca o som quando começa a girar
             self.som_wheel.play()
+            if "GANHOU" in self.resultado:
+                self.sprite_vitoria.tocar()
