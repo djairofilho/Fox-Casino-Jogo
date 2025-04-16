@@ -3,6 +3,7 @@ import random
 import time
 import math
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, DOURADO_ESCURO, AMARELO
+
 from components import Botao
 
 class TelaFoxFever2:
