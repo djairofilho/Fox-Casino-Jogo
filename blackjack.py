@@ -3,10 +3,14 @@ import random
 import sys
 import os
 from components import Botao
+from salao import BotaoJogo
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAMINHO_IMAGENS, FPS, AZUL, VERDE_ESCURO, ROXO, ROXO_ESCURO, ROXO_NEON, VERMELHO_ESCURO, VERDE_BALATRO, AZUL_NEON
-# Constantes do jogo
 
-class Carta:
+# o processo de animação de viragem das cartas teve ajuda de inteligencia artificial, porem teve grande adaptação por parte do grupo
+# Velocidade da animação de virada da carta
+VELOCIDADE_VIRADA = 5  
+
+class CartaAnimada:
     def __init__(self, naipe, valor):
         self.naipe = naipe
         self.valor = valor
@@ -14,16 +18,90 @@ class Carta:
         self.imagem_verso = None
         self.virada = False
         
+        # Controle da animação
+        self.virando = False
+        self.progresso_virada = 0  # 0 a 100
+        self.direcao_virada = 1  # 1 = frente, -1 = verso
+        
     def get_valor_numerico(self):
+        # Converte o valor da carta para número
         if self.valor in ['11', '12', '13']:
             return 10
-        elif self.valor == 'A':
-            return 11  # Ás inicialmente vale 11, mas pode valer 1
+        elif self.valor == '1':
+            return 11  # Ás inicialmente vale 11
         else:
             return int(self.valor)
             
-    def __str__(self):
+    def __str__(self): # para dar nome as cartas 
         return f"{self.valor} de {self.naipe}"
+    
+    def iniciar_virada(self, para_frente=True):
+        """Inicia a animação de virada da carta"""
+        self.virando = True
+        if para_frente:  # Virar de costas para frente
+            self.direcao_virada = 1
+            self.progresso_virada = 0
+        else:  # Virar de frente para costas
+            self.direcao_virada = -1
+            self.progresso_virada = 100
+    
+    def atualizar_animacao(self):
+        """Atualiza o progresso da animação de virada"""
+        if not self.virando:
+            return
+            
+        # Avança o progresso baseado na velocidade e direção
+        self.progresso_virada += VELOCIDADE_VIRADA * self.direcao_virada
+        
+        # Verifica se terminou a animação
+        if self.progresso_virada >= 100:  # Virou para frente
+            self.progresso_virada = 100
+            self.virando = False
+            self.virada = False
+        elif self.progresso_virada <= 0:  # Virou para trás
+            self.progresso_virada = 0
+            self.virando = False
+            self.virada = True
+    
+    def desenhar(self, tela, pos_x, y):
+        """Desenha a carta com efeito 3D de virada"""
+        # Atualiza animação antes de desenhar
+        self.atualizar_animacao()
+        
+        # Carta em animação de virada
+        if self.virando:
+            # Calcula largura aparente para o efeito 3D
+            progresso_normalizado = self.progresso_virada / 100.0
+            fator_largura = abs(progresso_normalizado - 1) * 2  # Efeito "squeeze"
+            largura_aparente = max(5, int(70 * fator_largura))
+            offset_x = (70 - largura_aparente) // 2
+            
+            # Define qual lado mostrar baseado no progresso
+            mostrar_frente = self.progresso_virada > 50
+            
+            # Prepara superfície temporária para a carta
+            carta_surf = pygame.Surface((largura_aparente, 130), pygame.SRCALPHA)
+            
+            # Escolhe qual imagem mostrar
+            imagem_a_usar = self.imagem if mostrar_frente else self.imagem_verso
+            if imagem_a_usar:
+                imagem_redim = pygame.transform.scale(imagem_a_usar, (largura_aparente, 130))
+                carta_surf.blit(imagem_redim, (0, 0))
+            
+            # Adiciona borda colorida
+            cor_borda = AZUL_NEON if not mostrar_frente else ROXO_NEON
+            pygame.draw.rect(carta_surf, cor_borda, (0, 0, largura_aparente, 130), 1, border_radius=3)
+            
+            # Posiciona na tela
+            tela.blit(carta_surf, (pos_x + offset_x, y))
+
+        else:
+            # Carta sem animação - simplesmente mostra frente ou verso
+            if self.virada and self.imagem_verso:
+                tela.blit(self.imagem_verso, (pos_x, y))
+            elif self.imagem:
+                tela.blit(self.imagem, (pos_x, y))
+            
 
 class Baralho:
     def __init__(self):
@@ -31,221 +109,278 @@ class Baralho:
         self.carregar_imagens()
         self.criar_baralho()
         
-    def carregar_imagens(self): # Carregar imagens das cartas
-
+    def carregar_imagens(self):
+        """Carrega todas as imagens das cartas"""
         self.imagens_cartas = {}
-        # Carregar imagem do verso da carta
-        self.imagem_verso = pygame.image.load(os.path.join('assets\imagens', 'back.png'))
-        # Redimensionar a imagem para o tamanho desejado
-        self.imagem_verso = pygame.transform.scale(self.imagem_verso, (70, 100))
         
-        # Definição dos naipes e valores
+        # Carrega imagem do verso
+        self.imagem_verso = pygame.image.load(os.path.join('assets\imagens', 'back.png'))
+        self.imagem_verso = pygame.transform.scale(self.imagem_verso, (100, 130))
+        
+        # Lista todos os naipes e valores possíveis
         naipes = ['Hearts', 'Spades', 'Diamond', 'Clubs']
         valores = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13']
         
-        # Carregar imagens para cada combinação de naipe e valor
+        # Carrega cada combinação de carta
         for naipe in naipes:
             for valor in valores:
                 nome_arquivo = f"{naipe} {valor}.png"
                 imagem = pygame.image.load(os.path.join('assets\imagens', nome_arquivo))
-                # Redimensionar a imagem para o tamanho desejado
-                imagem = pygame.transform.scale(imagem, (70, 100))
+                imagem = pygame.transform.scale(imagem, (100, 130))
                 self.imagens_cartas[(valor, naipe)] = imagem
      
     def criar_baralho(self):
+        # cria o baralho com todas as cartas
         naipes = ['Hearts', 'Spades', 'Diamond', 'Clubs']
         valores = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13']
         
         for naipe in naipes:
             for valor in valores:
-                carta = Carta(naipe, valor)
-                # Associar a imagem correta à carta
+                carta = CartaAnimada(naipe, valor)
                 carta.imagem = self.imagens_cartas.get((valor, naipe), None)
                 carta.imagem_verso = self.imagem_verso
                 self.cartas.append(carta)
                 
     def embaralhar(self):
+        # embralhar o baralho
         random.shuffle(self.cartas)
         
     def dar_carta(self):
-        if len(self.cartas) > 0:
-            return self.cartas.pop()
-        else:
-            print("O baralho está vazio!")
-            return None
+        # da a ultima carta do baralho
+        return self.cartas.pop()
+        
 
 class Mao:
     def __init__(self):
         self.cartas = []
         
     def adicionar_carta(self, carta):
+        # adiciona carta a mão
         self.cartas.append(carta)
         
     def calcular_valor(self):
+        # verifica valor do as
         valor = 0
         ases = 0
         
         for carta in self.cartas:
-            valor_carta = carta.get_valor_numerico() #determina se a carta é um ás ou não
-            if valor_carta == 11:
+            valor_carta = carta.get_valor_numerico()
+            if valor_carta == 11:  # É um ás
                 ases += 1
             valor += valor_carta
-            
-        # Ajustar o valor dos ases se necessário
+
+        # Reduz o valor dos ases de 11 para 1 se necessário para evitar estourar
         while valor > 21 and ases > 0:
-            valor -= 10
+            valor -= 10  # Reduz 10 (diferença entre 11 e 1)
             ases -= 1
             
         return valor
         
     def limpar(self):
+        # reseta a mão
         self.cartas = []
 
 class TelaBlackjack:
     def __init__(self, jogador):
-        # Inicialização das variáveis
         pygame.init()
-        self.jogador = jogador  # Armazena referência do jogador
+        
+        self.jogador = jogador
         self.baralho = Baralho()
         self.mao_jogador = Mao()
         self.mao_dealer = Mao()
-        self.estado_jogo = "aguardando_aposta"
+        self.estado_jogo = "aguardando_aposta"  # Estados: aguardando_aposta, jogando, resultado
         self.resultado = None
         self.aposta_atual = 0
         
+        # Sistema de animação
+        self.animacoes_pendentes = []
+        self.animacao_em_andamento = False
+        self.temporizador_animacao = 0
+        
+        # Fontes
         self.fonte = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 20)
         self.fonte_grande = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 40)
                 
-        # Carregar fundo 
+        # Fundo
         self.fundo = pygame.image.load(os.path.join(CAMINHO_IMAGENS, "mesa_de_jogo.png"))
         self.fundo = pygame.transform.scale(self.fundo, (LARGURA, ALTURA))
         
-        # Efeitos visuais adicionais
-
-        
-        # Criar botões estilizados como Balatro
+        # Inicializa botões
         self.criar_botoes()
-
-    
+  
     def criar_botoes(self):
-        # Estilo de botão Balatro: forma mais arredondada, brilho nos bordas
+        """Cria todos os botões do jogo com estilo Balatro"""
         largura_botao = 100
         altura_botao = 50
         
         # Botões de jogo
-        self.botao_hit = BotaoBalatro(
-            LARGURA // 2 - 120, 550, 
+        self.botao_hit = BotaoJogo(
+            LARGURA // 2 - 150, 550, 
             largura_botao, altura_botao, 
             "HIT", 
-            self.fonte, 
-            cor_fundo=VERDE_BALATRO,
-            cor_borda=AZUL_NEON
+            "assets/img/tela_vinho.jpg",
+            self.fonte 
+          
         )
         
-        self.botao_stand = BotaoBalatro(
+        self.botao_stand = BotaoJogo(
             LARGURA // 2 + 20, 550, 
             largura_botao, altura_botao, 
             "STAND", 
-            self.fonte, 
-            cor_fundo=VERMELHO_ESCURO,
-            cor_borda=AZUL_NEON
+            "assets/img/tela_vinho.jpg",
+            self.fonte 
+          
         )
         
-        # Botões de aposta com estilo de fichas
-        self.botao_aposta_10 = BotaoBalatro(
-            LARGURA // 2 - 180, 550, 
-            80, 80, 
+        # Botões de aposta (fichas)
+        self.botao_aposta_10 = BotaoJogo(
+            LARGURA // 2 - 210, 565, 
+            110, 90, 
             "$10", 
-            self.fonte, 
-            cor_fundo=AZUL_NEON,
-            cor_borda=DOURADO,
-            formato='circular'
+            "assets/img/tela_vinho.jpg",
+            self.fonte 
+          
         )
         
-        self.botao_aposta_50 = BotaoBalatro(
-            LARGURA // 2 - 60, 550, 
-            80, 80, 
+        self.botao_aposta_50 = BotaoJogo(
+            LARGURA // 2 - 65 , 565, 
+            110, 90, 
             "$50", 
-            self.fonte, 
-            cor_fundo=ROXO_NEON,
-            cor_borda=DOURADO,
-            formato='circular'
+            "assets/img/tela_vinho.jpg",
+            self.fonte 
+          
         )
         
-        self.botao_aposta_100 = BotaoBalatro(
-            LARGURA // 2 + 60, 550, 
-            80, 80, 
+        self.botao_aposta_100 = BotaoJogo(
+            LARGURA // 2 + 80, 565, 
+            110, 90, 
             "$100", 
-            self.fonte, 
-            cor_fundo=VERMELHO_ESCURO,
-            cor_borda=DOURADO,
-            formato='circular'
+            "assets/img/tela_vinho.jpg",
+            self.fonte 
+          
         )
         
         # Botão para nova rodada
-        self.botao_nova_rodada = BotaoBalatro(
+        self.botao_nova_rodada = BotaoJogo(
             LARGURA // 2 - 100, 550, 
             200, 50, 
             "NOVA RODADA", 
-            self.fonte, 
-            cor_fundo=DOURADO, 
-            cor_borda=ROXO_NEON,
-            cor_texto=PRETO
+            "assets/img/tela_vinho.jpg",
+            self.fonte 
+          
         )
-        
-        # Atualizar estado dos botões
+        self.botao_voltar = BotaoJogo(
+            LARGURA // 2 - 560, 600, 
+            200, 50, 
+            "VOLTAR", 
+            "assets/img/tela_vinho.jpg",
+            self.fonte 
+				)
+        # Atualiza estado inicial dos botões
         self.atualizar_estado_botoes()
     
-    # Método que estava faltando
     def atualizar_estado_botoes(self):
-        # Ajusta quais botões estão ativos com base no estado do jogo
+        """Habilita/desabilita botões com base no estado atual do jogo"""
+        self.botao_voltar.set_ativo(True)
         if self.estado_jogo == "aguardando_aposta":
+            # Fase de apostas: só botões de fichas ativos
             self.botao_hit.set_ativo(False)
             self.botao_stand.set_ativo(False)
             self.botao_nova_rodada.set_ativo(False)
             
-            # Desativa botões de aposta com valor maior que o saldo
+            # Desativa fichas com valor maior que o saldo do jogador
             saldo = self.jogador.obter_saldo()
             self.botao_aposta_10.set_ativo(saldo >= 10)
             self.botao_aposta_50.set_ativo(saldo >= 50)
             self.botao_aposta_100.set_ativo(saldo >= 100)
             
         elif self.estado_jogo == "jogando":
-            self.botao_hit.set_ativo(True)
-            self.botao_stand.set_ativo(True)
+            # Fase de jogo: botões hit e stand ativos
+            self.botao_hit.set_ativo(True and not self.animacao_em_andamento)
+            self.botao_stand.set_ativo(True and not self.animacao_em_andamento)
             self.botao_nova_rodada.set_ativo(False)
             self.botao_aposta_10.set_ativo(False)
             self.botao_aposta_50.set_ativo(False)
             self.botao_aposta_100.set_ativo(False)
             
         elif self.estado_jogo == "resultado":
+            # Fase de resultado: só botão de nova rodada ativo
             self.botao_hit.set_ativo(False)
             self.botao_stand.set_ativo(False)
-            self.botao_nova_rodada.set_ativo(True)
+            self.botao_nova_rodada.set_ativo(True and not self.animacao_em_andamento)
             self.botao_aposta_10.set_ativo(False)
             self.botao_aposta_50.set_ativo(False)
             self.botao_aposta_100.set_ativo(False)
     
     def iniciar_jogo(self):
+        """Começa uma nova rodada distribuindo as cartas iniciais"""
         self.baralho = Baralho()
         self.baralho.embaralhar()
         self.mao_jogador.limpar()
         self.mao_dealer.limpar()
         
-        # Distribuir cartas iniciais
-        self.mao_jogador.adicionar_carta(self.baralho.dar_carta())
-        self.mao_dealer.adicionar_carta(self.baralho.dar_carta())
-        self.mao_jogador.adicionar_carta(self.baralho.dar_carta())
-            
-        carta_escondida = self.baralho.dar_carta()
-        carta_escondida.virada = True
-        self.mao_dealer.adicionar_carta(carta_escondida)
+        # Distribui cartas com animação
+        carta1_jogador = self.baralho.dar_carta()
+        carta1_jogador.virada = True  # Começa virada para baixo
+        self.mao_jogador.adicionar_carta(carta1_jogador)
+        self.agendar_animacao(carta1_jogador)  # Agenda animação para virar
+        
+        carta1_dealer = self.baralho.dar_carta()
+        carta1_dealer.virada = True
+        self.mao_dealer.adicionar_carta(carta1_dealer)
+        self.agendar_animacao(carta1_dealer)
+        
+        carta2_jogador = self.baralho.dar_carta()
+        carta2_jogador.virada = True
+        self.mao_jogador.adicionar_carta(carta2_jogador)
+        self.agendar_animacao(carta2_jogador)
+        
+        # A segunda carta do dealer fica virada para baixo (não anima)
+        carta2_dealer = self.baralho.dar_carta()
+        carta2_dealer.virada = True
+        self.mao_dealer.adicionar_carta(carta2_dealer)
 
         self.estado_jogo = "jogando"
         self.resultado = None
         self.atualizar_estado_botoes()
+    
+    def agendar_animacao(self, carta, atraso=0, virar_para_frente=True):
+        """Adiciona uma animação à fila para ser executada depois"""
+        self.animacoes_pendentes.append({
+            'carta': carta,
+            'atraso': atraso,
+            'para_frente': virar_para_frente
+        })
+        self.animacao_em_andamento = True
+    
+    def processar_animacoes(self):
+        """Gerencia a fila de animações pendentes"""
+        # Verifica se não há animações acontecendo no momento
+        if not any(carta.virando for mao in [self.mao_jogador, self.mao_dealer] for carta in mao.cartas):
+            if self.animacoes_pendentes:
+                # Se há um temporizador entre animações, espera
+                if self.temporizador_animacao > 0:
+                    self.temporizador_animacao -= 1
+                else:
+                    # Pega a próxima animação da fila
+                    proxima_anim = self.animacoes_pendentes.pop(0)
+                
+                    # Verifica se é uma função de callback
+                    if 'callback' in proxima_anim and proxima_anim['callback']:
+                        proxima_anim['callback']()
+                        self.temporizador_animacao = 0
+                    # Ou se é uma animação de carta
+                    elif proxima_anim['carta'] is not None:
+                        carta = proxima_anim['carta']
+                        carta.iniciar_virada(proxima_anim['para_frente'])
+                        self.temporizador_animacao = proxima_anim['atraso']
+            else:
+                # Não há mais animações pendentes
+                self.animacao_em_andamento = False
+                self.atualizar_estado_botoes()
         
     def realizar_aposta(self, valor):
+        """Processa a aposta do jogador e inicia a rodada"""
         if self.jogador.obter_saldo() >= valor and self.estado_jogo == "aguardando_aposta":
             self.aposta_atual = valor
             self.jogador.apostar(valor)
@@ -254,90 +389,144 @@ class TelaBlackjack:
         return False
         
     def jogador_pedir_carta(self):
-        if self.estado_jogo == "jogando":
+        """Dá uma nova carta ao jogador (hit)"""
+        if self.estado_jogo == "jogando" and not self.animacao_em_andamento:
             nova_carta = self.baralho.dar_carta()
+            nova_carta.virada = True  # Começa virada para baixo
             self.mao_jogador.adicionar_carta(nova_carta)
-
-            # Verificar se o jogador estourou
+            self.agendar_animacao(nova_carta)  # Agenda a virada
+            
+            # Verifica se vai estourar após a animação
+            self.verificar_estouro_apos_animacao()
+                
+    def verificar_estouro_apos_animacao(self):
+        """Verifica se o jogador estourou após as animações terminarem"""
+        def verificar():
             if self.mao_jogador.calcular_valor() > 21:
                 self.finalizar_rodada("derrota")
                 
+        # Agenda verificação após as animações
+        self.animacoes_pendentes.append({
+            'carta': None,
+            'atraso': 5,
+            'para_frente': True,
+            'callback': verificar
+        })
+                
     def jogador_parar(self):
-        if self.estado_jogo == "jogando":
-            # Revelar a carta escondida do dealer
-            for carta in self.mao_dealer.cartas:
-                carta.virada = False
-                
-            # Dealer pede cartas até chegar a 17 ou mais
-            while self.mao_dealer.calcular_valor() < 17:
-                nova_carta = self.baralho.dar_carta()
-                self.mao_dealer.adicionar_carta(nova_carta)
-                
-            # Determinar o resultado
-            valor_jogador = self.mao_jogador.calcular_valor()
-            valor_dealer = self.mao_dealer.calcular_valor()
+        """Processa quando o jogador decide parar (stand)"""
+        if self.estado_jogo == "jogando" and not self.animacao_em_andamento:
+            self.animacao_em_andamento = True
             
-            if valor_dealer > 21:
-                self.finalizar_rodada("vitoria")
-            elif valor_dealer > valor_jogador:
-                self.finalizar_rodada("derrota")
-            elif valor_dealer < valor_jogador:
-                self.finalizar_rodada("vitoria")
-            elif valor_dealer == valor_jogador:
-                self.finalizar_rodada("empate")  # Corrigido de "derrota" para "empate"
+            # Mostra a segunda carta do dealer
+            segunda_carta_dealer = self.mao_dealer.cartas[1]
+            self.agendar_animacao(segunda_carta_dealer)
+            
+            # Depois continua o jogo
+            self.animacoes_pendentes.append({
+                'carta': None,
+                'atraso': 10,
+                'para_frente': True,
+                'callback': self.continuar_jogada_dealer
+            })
+    
+    def continuar_jogada_dealer(self):
+        """Executa a lógica do dealer (pedir cartas até 17+)"""
+        # Dealer pede cartas até atingir pelo menos 17
+        while self.mao_dealer.calcular_valor() < 17:
+            nova_carta = self.baralho.dar_carta()
+            nova_carta.virada = True
+            self.mao_dealer.adicionar_carta(nova_carta)
+            self.agendar_animacao(nova_carta)
+        
+        # Depois de todas as cartas, verifica o resultado
+        self.animacoes_pendentes.append({
+            'carta': None,
+            'atraso': 10,
+            'para_frente': True,
+            'callback': self.verificar_resultado_final
+        })
+    
+    def verificar_resultado_final(self):
+        """Compara as mãos e determina o vencedor"""
+        valor_jogador = self.mao_jogador.calcular_valor()
+        valor_dealer = self.mao_dealer.calcular_valor()
+        
+        if valor_dealer > 21:
+            self.finalizar_rodada("vitoria")  # Dealer estourou
+        elif valor_dealer > valor_jogador:
+            self.finalizar_rodada("derrota")  # Dealer tem mais pontos
+        elif valor_dealer < valor_jogador:
+            self.finalizar_rodada("vitoria")  # Jogador tem mais pontos
+        elif valor_dealer == valor_jogador:
+            self.finalizar_rodada("empate")   # Empate
 
     def finalizar_rodada(self, resultado):
+        """Processa o final da rodada e atualiza o saldo do jogador"""
         self.estado_jogo = "resultado"
         self.resultado = resultado
         
+        # Atualizar o saldo do jogador com base no resultado
         if resultado == "vitoria":
             ganho = self.aposta_atual * 2
             self.jogador.adicionar_fichas(ganho)
             self.jogador.registrar_resultado("blackjack", self.aposta_atual, "vitoria")
         elif resultado == "empate":
-            self.jogador.adicionar_fichas(self.aposta_atual)  # Devolve a aposta em caso de empate
+            self.jogador.adicionar_fichas(self.aposta_atual)  # Devolve a aposta
             self.jogador.registrar_resultado("blackjack", self.aposta_atual, "empate")
         else:
             self.jogador.registrar_resultado("blackjack", self.aposta_atual, "derrota")
         
-        # Salva os dados do jogador após cada rodada
+        # Salva os dados atualizados
         self.jogador.salvar_dados()
         self.atualizar_estado_botoes()
     
     def nova_rodada(self):
-        if self.estado_jogo == "resultado":
+        """Prepara o jogo para uma nova rodada"""
+        if self.estado_jogo == "resultado" and not self.animacao_em_andamento:
             self.estado_jogo = "aguardando_aposta"
-            self.aposta_atual = 0  # Zerar aposta atual ao iniciar nova rodada
+            self.aposta_atual = 0
             self.atualizar_estado_botoes()
     
     def atualizar(self):
-        # Tratar eventos de mouse e teclado aqui
+
+        # Gerencia animações
+        self.processar_animacoes()
+        
+        # Atualiza animações das cartas
+        for mao in [self.mao_jogador, self.mao_dealer]:
+            for carta in mao.cartas:
+                if hasattr(carta, 'atualizar_animacao'):
+                    carta.atualizar_animacao()
+        
+        # Processa eventos
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 return "sair"
             
             elif evento.type == pygame.KEYDOWN:
                 if evento.key == pygame.K_ESCAPE:
-                    return "salao"  # Voltar para o salão do cassino
+                    return "salao"  # Volta para o menu
                 
-                elif self.estado_jogo == "resultado":
+                
+                elif self.estado_jogo == "resultado" and not self.animacao_em_andamento:
                     if evento.key == pygame.K_SPACE:
                         self.nova_rodada()
                         
-                # Atalhos de teclado para hit e stand
-                elif self.estado_jogo == "jogando":
+                # Atalhos de teclado
+                elif self.estado_jogo == "jogando" and not self.animacao_em_andamento:
                     if evento.key == pygame.K_h:
                         self.jogador_pedir_carta()
                     elif evento.key == pygame.K_s:
                         self.jogador_parar()
 
-            # Processamento dos cliques nos botões
-            if self.estado_jogo == "jogando":
+            # Processa cliques nos botões
+            if self.estado_jogo == "jogando" and not self.animacao_em_andamento:
                 if self.botao_hit.atualizar(evento):
                     self.jogador_pedir_carta()
                 elif self.botao_stand.atualizar(evento):
                     self.jogador_parar()
-            
+
             elif self.estado_jogo == "aguardando_aposta":
                 if self.botao_aposta_10.atualizar(evento):
                     self.realizar_aposta(10)
@@ -345,60 +534,53 @@ class TelaBlackjack:
                     self.realizar_aposta(50)
                 elif self.botao_aposta_100.atualizar(evento):
                     self.realizar_aposta(100)
+                elif self.botao_voltar.atualizar(evento):
+                    return "salao"
             
-            elif self.estado_jogo == "resultado":
+            elif self.estado_jogo == "resultado" and not self.animacao_em_andamento:
                 if self.botao_nova_rodada.atualizar(evento):
                     self.nova_rodada()
-            
-            # Atualizar estado de hover para todos os botões
-            if evento.type == pygame.MOUSEMOTION:
-                pos = evento.pos
-                self.botao_hit.hover = self.botao_hit.rect.collidepoint(pos)
-                self.botao_stand.hover = self.botao_stand.rect.collidepoint(pos)
-                self.botao_aposta_10.hover = self.botao_aposta_10.rect.collidepoint(pos)
-                self.botao_aposta_50.hover = self.botao_aposta_50.rect.collidepoint(pos)
-                self.botao_aposta_100.hover = self.botao_aposta_100.rect.collidepoint(pos)
-                self.botao_nova_rodada.hover = self.botao_nova_rodada.rect.collidepoint(pos)
-                        
-        return "blackjack"  # Continuar na tela de blackjack
+                    self.mao_jogador.limpar()
+                    self.mao_dealer.limpar()
+                if self.botao_voltar.atualizar(evento):
+                    return "salao"
+
+        return "blackjack"  # Continua no jogo
     
     def desenhar(self, tela):
-        # Desenhar o fundo
+        """Renderiza todos os elementos do jogo na tela"""
+        # Fundo
         tela.blit(self.fundo, (0, 0))
         
-        # Desenhar painéis de informação estilo Balatro (retângulos com bordas brilhantes)
-        self.desenhar_painel(tela, 20, 15, 200, 70, ROXO_ESCURO, ROXO_NEON)
+        # Painel de informações
+
         
-        # Desenhar informações do jogo com efeito brilhante
+        # Informações do jogo
         saldo_texto = self.fonte.render(f"SALDO: ${self.jogador.saldo}", True, DOURADO)
-        tela.blit(saldo_texto, (30, 25))
+        tela.blit(saldo_texto, (85, 85))
         
-        aposta_texto = self.fonte.render(f"APOSTA: ${self.aposta_atual}", True, AZUL_NEON)
-        tela.blit(aposta_texto, (30, 55))
+        aposta_texto = self.fonte.render(f"APOSTA: ${self.aposta_atual}", True, DOURADO)
+        tela.blit(aposta_texto, (85, 105))
         
-        # Desenhar áreas das cartas com bordas neon
-        self.desenhar_painel(tela, 95, 140, LARGURA - 190, 120, ROXO_ESCURO, ROXO_NEON, alpha=90)
-        self.desenhar_painel(tela, 95, 320, LARGURA - 190, 120, ROXO_ESCURO, ROXO_NEON, alpha=90)
+
+        # Cartas e pontuação do dealer
+        self.desenhar_cartas(tela, self.mao_dealer.cartas, 190, 180, "DEALER")
         
-        # Desenhar as cartas do dealer
-        self.desenhar_cartas(tela, self.mao_dealer.cartas, 100, 150, "DEALER")
-        
-        # Desenhar pontuação do dealer com efeito brilhante
         if self.estado_jogo == "resultado" or all(not carta.virada for carta in self.mao_dealer.cartas):
             pontos_dealer = self.mao_dealer.calcular_valor()
             texto_pontos = self.fonte.render(f"PONTOS: {pontos_dealer}", True, DOURADO)
-            tela.blit(texto_pontos, (100, 100))
+            tela.blit(texto_pontos, (190, 150))
         
-        # Desenhar as cartas do jogador
-        self.desenhar_cartas(tela, self.mao_jogador.cartas, 100, 330, "JOGADOR")
+        # Cartas e pontuação do jogador
+        self.desenhar_cartas(tela, self.mao_jogador.cartas, 190, 380, "JOGADOR")
         
-        # Desenhar pontuação do jogador com efeito brilhante
         pontos_jogador = self.mao_jogador.calcular_valor()
         cor_pontos = DOURADO if pontos_jogador <= 21 else VERMELHO_ESCURO
         texto_pontos = self.fonte.render(f"PONTOS: {pontos_jogador}", True, cor_pontos)
-        tela.blit(texto_pontos, (100, 280))
+        tela.blit(texto_pontos, (190, 350))
         
-        # Desenhar botões de acordo com o estado do jogo
+        
+        # Botões de acordo com o estado atual
         if self.estado_jogo == "jogando":
             self.botao_hit.desenhar(tela)
             self.botao_stand.desenhar(tela)
@@ -407,189 +589,58 @@ class TelaBlackjack:
             self.botao_aposta_10.desenhar(tela)
             self.botao_aposta_50.desenhar(tela)
             self.botao_aposta_100.desenhar(tela)
+            self.botao_voltar.desenhar(tela)
             
-            # Painel para instruções
-            self.desenhar_painel(tela, LARGURA // 2 - 140, 490, 280, 40, ROXO_ESCURO, ROXO_NEON, alpha=150)
+            # Instruções
+
             texto_inst = self.fonte.render("SELECIONE SUA APOSTA", True, DOURADO)
-            tela.blit(texto_inst, (LARGURA // 2 - texto_inst.get_width() // 2, 500))
+            tela.blit(texto_inst, (LARGURA // 2 - texto_inst.get_width() // 2, 525))
         
         elif self.estado_jogo == "resultado":
             self.botao_nova_rodada.desenhar(tela)
+            self.botao_voltar.desenhar(tela)
             
-            # Painel de resultado com brilho intenso
+            # Mostra o resultado
             if self.resultado == "vitoria":
                 cor_resultado = DOURADO
-                texto_res = self.fonte_grande.render("VOCÊ GANHOU!", True, cor_resultado)
-                self.desenhar_painel(tela, LARGURA // 2 - texto_res.get_width() // 2 - 20, 440, 
-                                    texto_res.get_width() + 40, 60, ROXO_ESCURO, VERDE_BALATRO, alpha=200)
+                texto_resposta = self.fonte_grande.render("VOCÊ GANHOU!", True, cor_resultado)
+
+                tela.blit(texto_resposta, (LARGURA // 2 - texto_resposta.get_width() // 2, 80))
+                
+                # Mostra o valor ganho
+                texto_ganho = self.fonte.render(f"+${self.aposta_atual * 2}", True, DOURADO)
+                tela.blit(texto_ganho, (LARGURA // 2 - texto_ganho.get_width() // 2, 130))
+                
             elif self.resultado == "derrota":
                 cor_resultado = VERMELHO_ESCURO
-                texto_res = self.fonte_grande.render("VOCÊ PERDEU!", True, cor_resultado)
-                self.desenhar_painel(tela, LARGURA // 2 - texto_res.get_width() // 2 - 20, 440, 
-                                    texto_res.get_width() + 40, 60, ROXO_ESCURO, VERMELHO_ESCURO, alpha=200)
-            else:
-                cor_resultado = BRANCO
-                texto_res = self.fonte_grande.render("EMPATE!", True, cor_resultado)
-                self.desenhar_painel(tela, LARGURA // 2 - texto_res.get_width() // 2 - 20, 440, 
-                                    texto_res.get_width() + 40, 60, ROXO_ESCURO, AZUL_NEON, alpha=200)
-            
-            tela.blit(texto_res, (LARGURA // 2 - texto_res.get_width() // 2, 450))
-            
-            texto_cont = self.fonte.render("PRESSIONE ESPAÇO PARA CONTINUAR", True, AZUL_NEON)
-            tela.blit(texto_cont, (LARGURA // 2 - texto_cont.get_width() // 2, 500))
-    
-    def desenhar_painel(self, tela, x, y, largura, altura, cor_fundo, cor_borda, alpha=128):
-        # Criar superfície com transparência
-        painel = pygame.Surface((largura, altura), pygame.SRCALPHA)
-        
-        # Desenhar fundo semitransparente
-        pygame.draw.rect(painel, (cor_fundo[0], cor_fundo[1], cor_fundo[2], alpha), 
-                         (0, 0, largura, altura), border_radius=10)
-        
-        # Desenhar borda brilhante
-        pygame.draw.rect(painel, cor_borda, 
-                         (0, 0, largura, altura), 2, border_radius=10)
-        
-        # Adicionar brilho extra nas bordas
-        pygame.draw.rect(painel, (cor_borda[0], cor_borda[1], cor_borda[2], 100), 
-                         (2, 2, largura-4, altura-4), 1, border_radius=8)
-        
-        tela.blit(painel, (x, y))
-    
-    def desenhar_cartas(self, tela, cartas, x, y, titulo):
-        # Texto do título com efeito neon
-        texto_titulo = self.fonte.render(titulo, True, ROXO_NEON)
-        
-        # Adicionar efeito de brilho ao título
-        titulo_shadow = self.fonte.render(titulo, True, (ROXO_NEON[0]//4, ROXO_NEON[1]//4, ROXO_NEON[2]//4))
-        tela.blit(titulo_shadow, (x+2, y-30+2))  # Sombra
-        tela.blit(texto_titulo, (x, y-30))
-        
-        # Desenhar cada carta
-        for i, carta in enumerate(cartas):
-            pos_x = x + i * 80
-            
-            # Adicionar um brilho sutil atrás da carta (efeito Balatro)
-            if not carta.virada:
-                # Criar um efeito de brilho sutil atrás da carta
-                glow = pygame.Surface((74, 104), pygame.SRCALPHA)
-                pygame.draw.rect(glow, (ROXO_NEON[0], ROXO_NEON[1], ROXO_NEON[2], 40), 
-                                (0, 0, 74, 104), border_radius=5)
-                tela.blit(glow, (pos_x-2, y-2))
-            
-            # Desenhar a carta
-            if carta.virada and carta.imagem_verso:
-                tela.blit(carta.imagem_verso, (pos_x, y))
-            elif carta.imagem:
-                tela.blit(carta.imagem, (pos_x, y))
-            
-            # Adicionar uma borda brilhante à carta (estilo Balatro)
-            pygame.draw.rect(tela, ROXO_NEON if not carta.virada else AZUL_NEON, 
-                            (pos_x, y, 70, 100), 1, border_radius=3)
+                texto_resposta = self.fonte_grande.render("VOCÊ PERDEU!", True, cor_resultado)
 
-# Nova classe de botão estilizado como Balatro
-class BotaoBalatro:
-    def __init__(self, x, y, largura, altura, texto, fonte, 
-                 cor_fundo=ROXO_NEON, cor_borda=DOURADO, cor_texto=BRANCO, formato='retangular'):
-        self.x = x
-        self.y = y
-        self.largura = largura
-        self.altura = altura
-        self.texto = texto
-        self.fonte = fonte
-        self.cor_fundo = cor_fundo
-        self.cor_borda = cor_borda
-        self.cor_texto = cor_texto
-        self.formato = formato
-        self.rect = pygame.Rect(x, y, largura, altura)
-        
-        self.ativo = True
-        self.hover = False
-    
-    def set_ativo(self, estado):
-        self.ativo = estado
-    
-    def atualizar(self, evento):
-        if not self.ativo:
-            return False
-        
-        # Verificar se houve clique no botão
-        if evento.type == pygame.MOUSEBUTTONDOWN and evento.button == 1:
-            if self.rect.collidepoint(evento.pos):
-                return True
-        
-        # Verificar se o botão H foi pressionado para o botão Hit
-        if evento.type == pygame.KEYDOWN and self.texto == "HIT":
-            if evento.key == pygame.K_h:
-                return True
-        
-        # Verificar se o botão S foi pressionado para o botão Stand
-        if evento.type == pygame.KEYDOWN and self.texto == "STAND":
-            if evento.key == pygame.K_s:
-                return True
+                tela.blit(texto_resposta, (LARGURA // 2 - texto_resposta.get_width() // 2, 80))
                 
-        return False
+                # Mostra o valor perdido
+                texto_perda = self.fonte.render(f"-${self.aposta_atual}", True, VERMELHO)
+                tela.blit(texto_perda, (LARGURA // 2 - texto_perda.get_width() // 2, 130))
+                
+            elif self.resultado == "empate":
+                cor_resultado = AZUL_NEON
+                texto_resposta = self.fonte_grande.render("EMPATE!", True, cor_resultado)
+
+                tela.blit(texto_resposta, (LARGURA // 2 - texto_resposta.get_width() // 2, 80))
+                
+                # Mostra que a aposta foi devolvida
+                texto_empate = self.fonte.render("Aposta devolvida", True, BRANCO)
+                tela.blit(texto_empate, (LARGURA // 2 - texto_empate.get_width() // 2, 130))
+
     
-    def desenhar(self, tela):
-            if not self.ativo:
-                alpha = 128  # Semi-transparente quando inativo
-            else:
-                alpha = 255  # Opaco quando ativo
-    
-            # Criar superfície com transparência
-            botao_surface = pygame.Surface((self.largura, self.altura), pygame.SRCALPHA)
-    
-            # Ajustar cores com base no estado do botão
-            cor_fundo = self.cor_fundo
-            cor_borda = self.cor_borda
-    
-            if self.hover and self.ativo:
-                # Aumentar brilho no hover
-                cor_fundo = tuple(min(c + 30, 255) for c in self.cor_fundo)
-                cor_borda = (255, 255, 255)  # Borda branca no hover
-    
-            # Desenhar forma do botão
-            if self.formato == 'circular':
-                # Botão circular (ficha)
-                raio = min(self.largura, self.altura) // 2
-                centro = (self.largura // 2, self.altura // 2)
-    
-                # Desenhar círculo de fundo
-                pygame.draw.circle(botao_surface, (cor_fundo[0], cor_fundo[1], cor_fundo[2], alpha), 
-                                   centro, raio)
-    
-                # Removido o código da borda circular
-                # Apenas adicionar efeito de brilho interno se estiver ativo
-                if self.ativo:
-                    pygame.draw.circle(botao_surface, (255, 255, 255, 30), 
-                                       centro, raio - 4)
-            else:
-                # Botão retangular
-                pygame.draw.rect(botao_surface, (cor_fundo[0], cor_fundo[1], cor_fundo[2], alpha), 
-                                 (0, 0, self.largura, self.altura), border_radius=10)
-    
-                # Adicionar borda brilhante
-                pygame.draw.rect(botao_surface, cor_borda, 
-                                 (0, 0, self.largura, self.altura), 2, border_radius=10)
-    
-                # Modificado o efeito de brilho interno para não criar o quadrado verde
-                if self.ativo:
-                    # Ajustando apenas um sutil brilho na parte superior
-                    highlight = pygame.Surface((self.largura-4, self.altura//4), pygame.SRCALPHA)
-                    highlight.fill((255, 255, 255, 20))
-                    botao_surface.blit(highlight, (2, 2))
-    
-            # Renderizar texto
-            texto_renderizado = self.fonte.render(self.texto, True, self.cor_texto)
-            texto_rect = texto_renderizado.get_rect(center=(self.largura//2, self.altura//2))
-    
-            # Adicionar uma sombra sutil ao texto para efeito 3D
-            if self.ativo:
-                texto_shadow = self.fonte.render(self.texto, True, (0, 0, 0))
-                shadow_rect = texto_shadow.get_rect(center=(self.largura//2+1, self.altura//2+1))
-                botao_surface.blit(texto_shadow, shadow_rect)
-    
-            botao_surface.blit(texto_renderizado, texto_rect)
-    
-            # Desenhar na tela
-            tela.blit(botao_surface, (self.x, self.y))
+    def desenhar_cartas(self, tela, cartas, x, y, titulo=None):
+        """Desenha um conjunto de cartas na mesa com título opcional"""
+        # Desenha o nome do jogador ou dealer
+        if titulo:
+            titulo_texto = self.fonte.render(titulo, True, DOURADO)
+            tela.blit(titulo_texto, (x, y - 50))
+        
+        # Desenha cada carta com um pequeno deslocamento
+        for i, carta in enumerate(cartas):
+            pos_x = x + i * 100  # Espaçamento entre cartas
+            carta.desenhar(tela, pos_x, y)
+
