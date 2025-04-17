@@ -41,7 +41,7 @@ class BotaoJogo:
         self.cor_texto = cor_texto
         self.cor_texto_hover = (255, 255, 200)  # Cor mais clara quando hover
         self.texto_renderizado = fonte.render(texto, True, cor_texto)
-        self.texto_rect = self.texto_renderizado.get_rect(center=(x + largura//2, y + altura - 30))
+        self.texto_rect = self.texto_renderizado.get_rect(center=(x + largura//2, y + altura - 32))
         
         # Carrega a imagem do ícone
         self.imagem_original = pygame.image.load(imagem_path)

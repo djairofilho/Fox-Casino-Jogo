@@ -76,12 +76,21 @@ class TelaSalao:
             30,
             200,
             60,
-            "Ranking",
+            "RANKING",
+            "assets/img/tela_vinho.jpg",
+            self.fonte_botao,
+				)
+        self.botao_voltar = BotaoJogo(
+            LARGURA // 2 - 180,
+            ALTURA - 90,
+            360,
+            70,
+            "VOLTAR",
             "assets/img/tela_vinho.jpg",
             self.fonte_botao,
 				)
         # Botão para voltar 
-        self.botao_voltar = Botao(LARGURA // 2 - 180, ALTURA - 90, 360, 70, "VOLTAR", self.fonte_botao,cor_hover = DOURADO_ESCURO)
+
         
         # Descrições dos jogos
 
