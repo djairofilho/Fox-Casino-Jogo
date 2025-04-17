@@ -1,0 +1,30 @@
+[
+    {
+        "nome": "a",
+        "saldo": 980.0,
+        "data_criacao": "2025-04-16 18:14:35",
+        "ultima_atualizacao": "2025-04-17 10:32:14",
+        "historico": []
+    },
+    {
+        "nome": "aaa",
+        "saldo": 999,
+        "data_criacao": "2025-04-16 18:23:05",
+        "ultima_atualizacao": "2025-04-17 11:40:52",
+        "historico": []
+    },
+    {
+        "nome": "l",
+        "saldo": 1050,
+        "data_criacao": "2025-04-16 23:50:39",
+        "ultima_atualizacao": "2025-04-16 23:50:53",
+        "historico": []
+    },
+    {
+        "nome": "aa",
+        "saldo": 562,
+        "data_criacao": "2025-04-17 09:58:35",
+        "ultima_atualizacao": "2025-04-17 11:40:01",
+        "historico": []
+    }
+]

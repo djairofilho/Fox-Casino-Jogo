@@ -2,7 +2,9 @@ import pygame
 import random
 import time
 import math
-from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, DOURADO_ESCURO, AMARELO
+import os 
+from config import LARGURA, ALTURA, BRANCO, VINHO, DOURADO, VERDE, VERMELHO, DOURADO_ESCURO, AMARELO
+from components import BotaoJogo
 from components import Botao
 
 class TelaFoxFever2:
@@ -10,9 +12,6 @@ class TelaFoxFever2:
         """Inicializa a tela do Fox Fever com símbolos em imagens."""
         # Armazena a referência do jogador
         self.jogador = jogador
-
-        if not pygame.font.get_init():
-            pygame.font.init()
             
         # Inicializa o sistema de som se ainda não estiver inicializado
         if not pygame.mixer.get_init():
@@ -55,9 +54,9 @@ class TelaFoxFever2:
             self.simbolos_img[chave] = pygame.transform.scale(self.simbolos_img[chave], tamanho_simbolo)
 
         # Inicializa as fontes
-        self.fonte_titulo = pygame.font.Font("assets/fonts/Casino3DFilled.ttf", 60)
-        self.fonte_botao = pygame.font.SysFont("arial", 36)
-        self.fonte_info = pygame.font.SysFont("arial", 24)
+        self.fonte_titulo = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 60)
+        self.fonte_botao = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 36)
+        self.fonte_info = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 30)
 
         # Título e botões
         self.titulo_texto = self.fonte_titulo.render("FOX FEVER 2", True, DOURADO)
@@ -65,19 +64,61 @@ class TelaFoxFever2:
 
         # Offset para posicionamento dos controles de aposta
         self.aposta_offset_x = LARGURA // 2 + 70
-        self.aposta_offset_y = self.fundo_rect.bottom + 30 + 50
+        self.aposta_offset_y = self.fundo_rect.bottom + 80
 
         # Botões de controle de aposta com espaçamento melhorado usando offset
-        self.botao_dividir = Botao(self.aposta_offset_x - 250, self.aposta_offset_y, 50, 40, "/2", self.fonte_botao)
-        self.botao_aposta_menos = Botao(self.aposta_offset_x - 180, self.aposta_offset_y, 40, 40, "-", self.fonte_botao)
-        self.botao_aposta_mais = Botao(self.aposta_offset_x + 140, self.aposta_offset_y, 40, 40, "+", self.fonte_botao)
-        self.botao_dobrar = Botao(self.aposta_offset_x + 200, self.aposta_offset_y, 50, 40, "2x", self.fonte_botao)
-
-        # Botão jogar usando offset
-        self.botao_jogar = Botao(self.aposta_offset_x - 130, self.aposta_offset_y + 60, 200, 50, "JOGAR", self.fonte_botao)
+        self.botao_dividir = BotaoJogo(
+        		self.aposta_offset_x - 340,
+        		self.aposta_offset_y + 70,
+        		60,
+        		60,
+        		"/2",
+        		"assets/img/tela_vinho.jpg",
+         		self.fonte_botao)
+        self.botao_aposta_menos = BotaoJogo(
+        		self.aposta_offset_x - 270,
+        		self.aposta_offset_y + 70,
+        		60,
+        		60,
+        		"-",
+        		"assets/img/tela_vinho.jpg",
+         		self.fonte_botao)
         
-        # Botão voltar reposicionado
-        self.botao_voltar = Botao(20, ALTURA - 70, 200, 50, "VOLTAR", self.fonte_botao)
+        self.botao_aposta_mais = BotaoJogo(
+        		self.aposta_offset_x + 130,
+        		self.aposta_offset_y + 70,
+        		60,
+        		60,
+        		"+",
+        		"assets/img/tela_vinho.jpg",
+         		self.fonte_botao)
+        
+        self.botao_dobrar = BotaoJogo(
+        		self.aposta_offset_x + 200,
+        		self.aposta_offset_y + 70,
+        		60,
+        		60,
+        		"2x",
+        		"assets/img/tela_vinho.jpg",
+         		self.fonte_botao)
+        
+        self.botao_jogar = BotaoJogo(
+        		self.aposta_offset_x - 140,
+        		self.aposta_offset_y + 100,
+        		200,
+        		60,
+        		"JOGAR",
+        		"assets/img/tela_vinho.jpg",
+         		self.fonte_botao)
+        
+        self.botao_voltar = BotaoJogo(
+        		20,
+        		ALTURA - 70,
+        		200,
+        		60,
+        		"VOLTAR",
+        		"assets/img/tela_vinho.jpg",
+         		self.fonte_botao)
 
         # Variáveis do jogo
         self.simbolos = ['cereja', 'ferradura', 'pata', 'wild', 'pote']
@@ -112,8 +153,7 @@ class TelaFoxFever2:
 
     def desenhar(self, tela):
         # Desenha o fundo preto
-        tela.fill(PRETO)
-        
+        tela.fill(VINHO)
         # Aplica shake na máquina quando estiver bouncing
         maquina_pos = self.maquina_rect.copy()
         if self.is_bouncing:
@@ -123,14 +163,11 @@ class TelaFoxFever2:
         # Desenha o fundo do display dos símbolos
         tela.blit(self.imagem_fundo, self.fundo_rect)
         
-        # Desenha o overlay semitransparente
-        overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 90))
-        tela.blit(overlay, (0, 0))
-
         # Desenha a moldura
         tela.blit(self.imagem_moldura, self.moldura_rect)
         # Desenha o título
+        pygame.draw.rect(tela, VINHO, (500, 7, 280, 70), border_radius=10)
+        pygame.draw.rect(tela, DOURADO_ESCURO, (500, 7, 280, 70),width=3, border_radius=10)
         tela.blit(self.titulo_texto, self.titulo_rect)
 
         # Ajusta o display_rect para alinhar com a imagem de fundo
@@ -172,9 +209,10 @@ class TelaFoxFever2:
         tela.blit(self.imagem_moldura, self.moldura_rect)
 
         # Adiciona um fundo dourado para a área de apostas
-        area_apostas = pygame.Rect(self.aposta_offset_x - 280, self.aposta_offset_y - 10, 560, 120)
+        area_apostas = pygame.Rect(self.aposta_offset_x - 350, self.aposta_offset_y + 40, 620, 130)
         pygame.draw.rect(tela, DOURADO, area_apostas, border_radius=15)
-        pygame.draw.rect(tela, PRETO, area_apostas.inflate(-4, -4), border_radius=15)
+        pygame.draw.rect(tela, VINHO, area_apostas.inflate(-4, -4), border_radius=15)
+        
 
         # Desenha os controles de aposta
         self.botao_aposta_menos.desenhar(tela)
@@ -188,9 +226,9 @@ class TelaFoxFever2:
         tela.blit(texto_aposta, texto_aposta_rect)
         
         # Valor da aposta com fundo preto e borda dourada
-        valor_fundo = pygame.Rect(self.aposta_offset_x - 60, self.aposta_offset_y, 120, 40)
+        valor_fundo = pygame.Rect(self.aposta_offset_x - 95, self.aposta_offset_y + 47, 120, 40)
         pygame.draw.rect(tela, DOURADO, valor_fundo, border_radius=10)
-        pygame.draw.rect(tela, PRETO, valor_fundo.inflate(-4, -4), border_radius=10)
+        pygame.draw.rect(tela, VINHO, valor_fundo.inflate(-4, -4), border_radius=10)
         
         valor_texto = self.fonte_botao.render(f"{self.valor_aposta}", True, DOURADO)
         valor_rect = valor_texto.get_rect(center=valor_fundo.center)
@@ -216,7 +254,7 @@ class TelaFoxFever2:
         # Desenha tabela de pagamentos no canto superior direito
         tabela_rect = pygame.Rect(LARGURA - 200, 20, 180, 240)
         pygame.draw.rect(tela, DOURADO, tabela_rect, border_radius=10)
-        pygame.draw.rect(tela, PRETO, tabela_rect.inflate(-4, -4), border_radius=10)
+        pygame.draw.rect(tela, VINHO, tabela_rect.inflate(-4, -4), border_radius=10)
         
         # Título da tabela
         titulo_tabela = self.fonte_info.render("PAGAMENTOS", True, DOURADO)
@@ -377,8 +415,7 @@ class TelaFoxFever2:
         # Registra o resultado no histórico do jogador
         if ganho_total > 0:
             self.jogador.adicionar_fichas(ganho_total)
-            combinacoes_str = ", ".join(combinacoes)
-            self.resultado = f"Você ganhou {ganho_total} fichas! ({combinacoes_str})"
+            self.resultado = f"Você ganhou {ganho_total} fichas!"
             # Registra vitória
             self.jogador.registrar_resultado(
                 jogo="foxfever2",

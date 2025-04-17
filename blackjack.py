@@ -2,8 +2,7 @@ import pygame
 import random
 import sys
 import os
-from components import Botao
-from salao import BotaoJogo
+from components import BotaoJogo
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAMINHO_IMAGENS, FPS, AZUL, VERDE_ESCURO, ROXO, ROXO_ESCURO, ROXO_NEON, VERMELHO_ESCURO, VERDE_BALATRO, AZUL_NEON
 
 # o processo de animação de viragem das cartas teve ajuda de inteligencia artificial, porem teve grande adaptação por parte do grupo

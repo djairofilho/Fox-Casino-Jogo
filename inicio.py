@@ -1,6 +1,6 @@
 import pygame
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAMINHO_IMAGENS
-from components import Botao  
+from components import Botao, BotaoJogo  
 import os
 
 class TelaInicio:
