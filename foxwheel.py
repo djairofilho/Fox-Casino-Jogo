@@ -4,6 +4,9 @@ import math
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, DOURADO_ESCURO
 from components import Botao
 from sprite_animation import SpriteAnimado
+import cv2
+import numpy as np
+import mediapipe as mp
 
 class TelaFoxWheel:
     def __init__(self, jogador):
@@ -137,9 +140,12 @@ class TelaFoxWheel:
         # Símbolo selecionado para aposta
         self.simbolo_selecionado = None
         
+        # Adicione após self.simbolo_selecionado = None
+        self.ultima_escolha = None  # Armazena a última escolha do jogador
+        
         # Posiciona botões de controle de aposta à esquerda da roda
-        self.x_controles = self.roda_rect.left - 250  # Aumentado para 250 pixels à esquerda
-        y_controles = self.roda_rect.centery - 50  # Ajustado para melhor centralização
+        self.x_controles = self.roda_rect.left - 250  # Mantém a distância horizontal
+        y_controles = self.roda_rect.top + 100  # Move mais para cima, próximo ao topo da roda
         
         # Botões de controle de aposta com tamanho padronizado
         tamanho_botao = (90, 45)  # Aumentado ligeiramente
@@ -156,7 +162,81 @@ class TelaFoxWheel:
         self.botao_dobrar = Botao(self.x_controles + tamanho_botao[0] + 20, y_controles + espacamento, 
                                  tamanho_botao[0], tamanho_botao[1], "x2", self.fonte_casino)
 
+        # Remover/modificar a inicialização da janela OpenCV no __init__
+        self.cap = cv2.VideoCapture(0)
+        self.show_camera = True
+        # Definir área para a câmera na tela - agora abaixo dos botões
+        camera_y = y_controles + espacamento * 3  # Posiciona abaixo dos botões com espaço extra
+        self.camera_rect = pygame.Rect(self.x_controles-70, camera_y, 320, 240)
+
+        # Inicializa o MediaPipe
+        self.mp_hands = mp.solutions.hands
+        self.hands = self.mp_hands.Hands(
+            static_image_mode=False,
+            max_num_hands=1,
+            min_detection_confidence=0.5
+        )
+        self.mp_draw = mp.solutions.drawing_utils
+
+    def detectar_joinha(self, frame):
+        # Converte BGR para RGB
+        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        results = self.hands.process(frame_rgb)
+        
+        if results.multi_hand_landmarks:
+            for hand_landmarks in results.multi_hand_landmarks:
+                # Desenha os pontos da mão
+                self.mp_draw.draw_landmarks(frame, hand_landmarks, self.mp_hands.HAND_CONNECTIONS)
+                
+                # Pega os pontos necessários para detectar o joinha
+                thumb_tip = hand_landmarks.landmark[4]  # Ponta do polegar
+                thumb_ip = hand_landmarks.landmark[3]   # Junta intermediária do polegar
+                index_tip = hand_landmarks.landmark[8]  # Ponta do indicador
+                
+                # Verifica se o polegar está para cima
+                if thumb_tip.y < thumb_ip.y and thumb_tip.y < index_tip.y:
+                    cv2.putText(frame, 
+                               "JOINHA DETECTADO!", 
+                               (10, 110), 
+                               cv2.FONT_HERSHEY_SIMPLEX, 
+                               1, 
+                               (0, 255, 0), 
+                               2)
+                    return True
+        return False
+
     def atualizar(self):
+        joinha_detectado = False
+        if self.show_camera:
+            ret, frame = self.cap.read()
+            if ret:
+                # Espelha a imagem horizontalmente
+                frame = cv2.flip(frame, 1)
+                frame = cv2.resize(frame, (320, 240))
+                joinha_detectado = self.detectar_joinha(frame)
+                
+                # Processa o joinha imediatamente se detectado
+                if joinha_detectado and not self.girando:
+                    if self.simbolo_selecionado:
+                        if self.jogador.obter_saldo() >= self.valor_aposta:
+                            if self.jogador.apostar(self.valor_aposta):
+                                self.resultado = f"Apostou {self.valor_aposta} fichas em {self.simbolo_selecionado.upper()}"
+                                self.girar_marcador()
+                                self.rodando = True
+                                self.tempo_inicial_giro = pygame.time.get_ticks()
+                        else:
+                            self.resultado = f"Saldo insuficiente! Necessario {self.valor_aposta} fichas"
+                    else:
+                        self.resultado = "Selecione um simbolo para apostar!"
+                
+                # Converte o frame OpenCV para superfície Pygame
+                frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                frame = np.rot90(frame)
+                frame = pygame.surfarray.make_surface(frame)
+                frame = pygame.transform.flip(frame, True, False)
+                self.frame_surface = frame
+
+        # O resto do código permanece o mesmo, mas remove a verificação do joinha do evento de girar
         for evento in pygame.event.get():
             if evento.type == pygame.QUIT:
                 return "sair"
@@ -176,8 +256,10 @@ class TelaFoxWheel:
                 for simbolo, botao in self.botoes_simbolos.items():
                     if botao.atualizar(evento):
                         self.simbolo_selecionado = simbolo
+                        self.ultima_escolha = simbolo  # Salva a última escolha
                         self.resultado = f"Simbolo selecionado: {simbolo.upper()}"
 
+                # Remove o joinha_detectado daqui
                 if self.botao_girar.atualizar(evento):
                     if self.simbolo_selecionado:
                         if self.jogador.obter_saldo() >= self.valor_aposta:
@@ -193,6 +275,8 @@ class TelaFoxWheel:
                         self.resultado = "Selecione um simbolo para apostar!"
 
             if self.botao_voltar.atualizar(evento):
+                self.cap.release()
+                cv2.destroyAllWindows()
                 return "salao"
                 
         if self.girando:
@@ -228,7 +312,10 @@ class TelaFoxWheel:
                     resultado=self.resultado
                 )
                 self.jogador.salvar_dados()
-                self.simbolo_selecionado = None
+                
+                # Em vez de limpar completamente, restaura a última escolha
+                self.simbolo_selecionado = self.ultima_escolha
+
 
         return "foxwheel"
 
@@ -245,7 +332,7 @@ class TelaFoxWheel:
             tempo_atual = pygame.time.get_ticks()
             tempo_decorrido = (tempo_atual - self.tempo_inicial_giro) / 1000.0  # Converte para segundos
             
-            if tempo_decorrido <= 4.0:  # Durante 3 segundos
+            if tempo_decorrido <= 4.0:  # Durante 4 segundos
                 # Calcula o ângulo baseado no tempo (720 graus = 2 voltas completas)
                 self.angulo_roda = (tempo_decorrido) * 360
             else:
@@ -355,7 +442,9 @@ class TelaFoxWheel:
                 self.sprite_vitoria.atualiza(pygame.time.get_ticks())
                 self.sprite_vitoria.desenha(tela)
             
-        
+        # Adicionar após desenhar outros elementos
+        if hasattr(self, 'frame_surface'):
+            tela.blit(self.frame_surface, self.camera_rect)
 
     def girar_marcador(self):
         """Inicia o giro do marcador."""
@@ -367,3 +456,11 @@ class TelaFoxWheel:
             self.som_wheel.play()
             if "GANHOU" in self.resultado:
                 self.sprite_vitoria.tocar()
+
+    def __del__(self):
+        # Cleanup method
+        if hasattr(self, 'cap'):
+            self.cap.release()
+        if hasattr(self, 'hands'):
+            self.hands.close()
+        cv2.destroyAllWindows()

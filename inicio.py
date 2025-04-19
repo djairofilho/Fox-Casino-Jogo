@@ -91,7 +91,6 @@ class TelaInicio:
         pygame.draw.rect(tela, PRETO, self.campo_usuario, border_radius=5)
         pygame.draw.rect(tela, cor_campo, self.campo_usuario, width=2, border_radius=5)
         
-
                 # Adiciona um cursor piscante quando o campo está ativo
         if self.campo_ativo and pygame.time.get_ticks() % 1000 < 500:
             cursor_x = texto_rect.right + 2
@@ -111,12 +110,9 @@ class TelaInicio:
         
         
         # Desenha os botões usando a classe Botao
-        
 
         self.botao_jogar.desenhar(tela)
         self.botao_sair.desenhar(tela)
         self.botao_instruções.desenhar(tela)
         
-        # Desenha mensagem de boas-vindas ou instrução se o usuário não estiver definido
-				# Se o nome do usuário estiver definido, exibe uma mensagem de boas-vindas
 
