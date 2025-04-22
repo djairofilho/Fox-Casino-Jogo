@@ -82,7 +82,7 @@ python main.py
 
 ## Link para vídeo demostração
 
-[ADICIONE O LINK PARA O VÍDEO DEMOSTRAÇÃO DO JOGO] (* O vídeo deve conter todas as funcionalidades do jogo.)
+https://youtu.be/7J9SZ9HPxoU
 
 ## A matemática por trás de Fox Casino
 
