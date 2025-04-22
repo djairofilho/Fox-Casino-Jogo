@@ -663,16 +663,18 @@ class TelaBlackjack:
                 # Mostra que a aposta foi devolvida
                 texto_empate = self.fonte.render("Aposta devolvida", True, BRANCO)
                 tela.blit(texto_empate, (LARGURA // 2 - texto_empate.get_width() // 2, 130))
-
-        # Desenha a câmera no canto direito
+        
         if self.show_camera:
             frame_surface = self.gesture_detector.get_frame_surface()
             if frame_surface:
                 # Espelha a imagem horizontalmente
                 frame_surface = pygame.transform.flip(frame_surface, True, False)
-                camera_pos = (LARGURA - frame_surface.get_width() , ALTURA - 240)  # Move para o lado direito
+                camera_pos = (LARGURA - frame_surface.get_width() -30, ALTURA - 240 - 30)  # Move para o lado direito
                 frame_surface = pygame.transform.flip(frame_surface, True, False)
                 tela.blit(frame_surface, camera_pos)
+
+                camera_rect = pygame.Rect(camera_pos[0] - 5, camera_pos[1] - 5, frame_surface.get_width() + 10, frame_surface.get_height() + 10)
+                pygame.draw.rect(tela, DOURADO, camera_rect, 5)
     
     def desenhar_cartas(self, tela, cartas, x, y, titulo=None):
         """Desenha um conjunto de cartas na mesa com título opcional"""

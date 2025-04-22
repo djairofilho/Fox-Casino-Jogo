@@ -29,7 +29,8 @@ class GestureDetector:
         if not ret:
             return None, None
             
-        frame = cv2.flip(frame, 1)  # Espelha horizontalmente
+        # Espelha horizontalmente o frame
+        frame = cv2.flip(frame, 1)
         frame = cv2.resize(frame, self.frame_size)
         
         # Processa o frame para detecção de mãos
@@ -41,10 +42,9 @@ class GestureDetector:
             for hand_landmarks in results.multi_hand_landmarks:
                 self.mp_draw.draw_landmarks(frame, hand_landmarks, self.mp_hands.HAND_CONNECTIONS)
         
-        # Converte o frame para formato Pygame
+        # Converte o frame para formato Pygame sem rotação adicional
         frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        frame_rot = np.rot90(frame_rgb)
-        self.frame_surface = pygame.surfarray.make_surface(frame_rot)
+        self.frame_surface = pygame.surfarray.make_surface(frame_rgb.swapaxes(0,1))
         
         return frame, results.multi_hand_landmarks if results.multi_hand_landmarks else None
 

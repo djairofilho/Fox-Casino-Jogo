@@ -75,8 +75,6 @@ python main.py
 ```
 
 
-
-
 ## Link para vídeo demostração
 
 [ADICIONE O LINK PARA O VÍDEO DEMOSTRAÇÃO DO JOGO] (* O vídeo deve conter todas as funcionalidades do jogo.)

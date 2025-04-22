@@ -1,9 +1,9 @@
 [
     {
         "nome": "a",
-        "saldo": 980.0,
+        "saldo": 930.0,
         "data_criacao": "2025-04-16 18:14:35",
-        "ultima_atualizacao": "2025-04-17 10:32:14",
+        "ultima_atualizacao": "2025-04-22 11:36:13",
         "historico": []
     },
     {
@@ -22,9 +22,9 @@
     },
     {
         "nome": "aa",
-        "saldo": 562,
+        "saldo": 362,
         "data_criacao": "2025-04-17 09:58:35",
-        "ultima_atualizacao": "2025-04-17 11:40:01",
+        "ultima_atualizacao": "2025-04-22 11:38:34",
         "historico": []
     },
     {
