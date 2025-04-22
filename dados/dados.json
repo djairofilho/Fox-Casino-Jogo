@@ -1,16 +1,16 @@
 [
     {
         "nome": "a",
-        "saldo": 980.0,
+        "saldo": 873.0,
         "data_criacao": "2025-04-16 18:14:35",
-        "ultima_atualizacao": "2025-04-17 10:32:14",
+        "ultima_atualizacao": "2025-04-21 14:51:38",
         "historico": []
     },
     {
         "nome": "aaa",
-        "saldo": 999,
+        "saldo": 1127.0,
         "data_criacao": "2025-04-16 18:23:05",
-        "ultima_atualizacao": "2025-04-17 11:40:52",
+        "ultima_atualizacao": "2025-04-21 16:29:52",
         "historico": []
     },
     {
@@ -22,9 +22,16 @@
     },
     {
         "nome": "aa",
-        "saldo": 562,
+        "saldo": 512,
         "data_criacao": "2025-04-17 09:58:35",
-        "ultima_atualizacao": "2025-04-17 11:40:01",
+        "ultima_atualizacao": "2025-04-18 23:32:53",
+        "historico": []
+    },
+    {
+        "nome": "lucas",
+        "saldo": 458.0,
+        "data_criacao": "2025-04-17 11:48:22",
+        "ultima_atualizacao": "2025-04-18 23:33:51",
         "historico": []
     }
 ]

@@ -1,6 +1,7 @@
 import pygame
 import random
 import math
+import os
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, DOURADO_ESCURO
 from components import Botao
 from sprite_animation import SpriteAnimado
@@ -42,13 +43,13 @@ class TelaFoxWheel:
         )
 
         # Inicializa as fontes
-        self.fonte_titulo = pygame.font.SysFont("arial", 48, bold=True)
-        self.fonte_botao = pygame.font.SysFont("arial", 36)
-        self.fonte_info = pygame.font.SysFont("arial", 24)
+        self.fonte_titulo = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 48)
+        self.fonte_botao =pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 36)
+        self.fonte_info = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 24)
 
         # Carrega a fonte personalizada do casino
-        self.fonte_casino = pygame.font.Font("assets/fonts/CasinoFlat-Italic.ttf", 36)
-        self.fonte_casino_pequena = pygame.font.Font("assets/fonts/CasinoFlat-Italic.ttf", 24)
+        self.fonte_casino = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 36)
+        self.fonte_casino_pequena = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 24)
 
         # Botões
         self.botao_girar = Botao(LARGURA//2 - 150, ALTURA, 200, 40, "GIRAR", self.fonte_botao)
