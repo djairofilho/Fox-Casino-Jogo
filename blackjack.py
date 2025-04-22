@@ -670,7 +670,7 @@ class TelaBlackjack:
             if frame_surface:
                 # Espelha a imagem horizontalmente
                 frame_surface = pygame.transform.flip(frame_surface, True, False)
-                camera_pos = (LARGURA - frame_surface.get_width() - 20, ALTURA - 380)  # Move para o lado direito
+                camera_pos = (LARGURA - frame_surface.get_width() , ALTURA - 240)  # Move para o lado direito
                 frame_surface = pygame.transform.flip(frame_surface, True, False)
                 tela.blit(frame_surface, camera_pos)
     

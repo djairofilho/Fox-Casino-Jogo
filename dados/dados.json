@@ -8,9 +8,9 @@
     },
     {
         "nome": "aaa",
-        "saldo": 999,
+        "saldo": 859,
         "data_criacao": "2025-04-16 18:23:05",
-        "ultima_atualizacao": "2025-04-17 11:40:52",
+        "ultima_atualizacao": "2025-04-22 11:11:13",
         "historico": []
     },
     {
@@ -25,6 +25,13 @@
         "saldo": 562,
         "data_criacao": "2025-04-17 09:58:35",
         "ultima_atualizacao": "2025-04-17 11:40:01",
+        "historico": []
+    },
+    {
+        "nome": "aaaa",
+        "saldo": 1050,
+        "data_criacao": "2025-04-22 11:06:42",
+        "ultima_atualizacao": "2025-04-22 11:06:52",
         "historico": []
     }
 ]
