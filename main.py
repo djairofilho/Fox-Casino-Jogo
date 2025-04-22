@@ -5,6 +5,7 @@ from foxfever2 import TelaFoxFever2
 from blackjack import TelaBlackjack  
 from ranking import TelaRanking
 from foxwheel import TelaFoxWheel 
+from instrucoes import TelaInstrucoes
 from jogador import Jogador
 from config import LARGURA, ALTURA, FPS
 
@@ -47,7 +48,8 @@ class Main:
              "foxfever2": TelaFoxFever2(self.jogador),
              "blackjack": TelaBlackjack(self.jogador),  
              "foxwheel": TelaFoxWheel(self.jogador),
-             "ranking": TelaRanking(self.jogador)
+             "ranking": TelaRanking(self.jogador),
+             "instrucoes": TelaInstrucoes(self.jogador)
          }
     
     def game_loop(self):

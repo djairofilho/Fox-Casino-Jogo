@@ -57,10 +57,11 @@ class TelaInicio:
                     # Retornar o formato "salao:nome_do_jogador" em vez de apenas "salao"
                     return f"salao:{self.nome_usuario.strip()}"
             if self.botao_instruções.atualizar(evento):
-                return "inicio" # temporariamente, depois adicionar a tela de instruções
+                if self.nome_usuario.strip():  # Só permite jogar se tiver um nome
+                    # Retornar o formato "salao:nome_do_jogador" em vez de apenas "salao"
+                    return f"instrucoes:{self.nome_usuario.strip()}"
             if self.botao_sair.atualizar(evento):
                 return "sair"
-            
             
             # Processa entrada de texto
             if evento.type == pygame.KEYDOWN:
@@ -76,7 +77,6 @@ class TelaInicio:
                         if len(self.nome_usuario) < 20:
                             self.nome_usuario += evento.unicode
         
-    # Continua na mesma tela
         return "inicio"
 
     def desenhar(self, tela):
@@ -114,5 +114,5 @@ class TelaInicio:
         self.botao_jogar.desenhar(tela)
         self.botao_sair.desenhar(tela)
         self.botao_instruções.desenhar(tela)
-        
+
 
