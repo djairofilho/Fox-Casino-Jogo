@@ -21,9 +21,61 @@ Bem-vindo ao Fox Casino, um jogo point and click repleto de estilo, diversão e 
 
 - Sons imersivos e um ambiente visualmente marcante
 
-## Como executar
+## 🎰 Como Executar o Fox Casino
 
-Adicione detalhes de como executar o seu jogo localmente.
+### ✅ Pré-requisitos
+
+- Python **3.10**
+- Pip atualizado (`pip install --upgrade pip`)
+- Ambiente virtual (recomendado)
+
+### 📦 Instalação
+
+1. **Clone o repositório:**
+
+   ```bash
+   git clone https://github.com/seu-usuario/fox-casino.git
+   cd fox-casino
+   ```
+
+2. **Crie e ative um ambiente virtual:**
+
+   **Linux/macOS:**
+   ```bash
+   python3.10 -m venv venv
+   source venv/bin/activate
+   ```
+
+   **Windows:**
+   ```bash
+   python -m venv venv
+   venv\Scripts\activate
+   ```
+
+3. **Instale as dependências:**
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+   Conteúdo do `requirements.txt`:
+   ```
+   pygame==2.6.1
+   opencv-python==4.11.0.86
+   numpy==1.26.4
+   mediapipe==0.10.21
+   ```
+
+### 🕹️ Executando o jogo
+
+Com tudo instalado, execute o jogo com:
+
+```bash
+python main.py
+```
+
+
+
 
 ## Link para vídeo demostração
 
