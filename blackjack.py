@@ -2,8 +2,11 @@ import pygame
 import random
 import sys
 import os
+import cv2
+import numpy as np
 from components import BotaoJogo
 from config import LARGURA, ALTURA, BRANCO, PRETO, DOURADO, VERDE, VERMELHO, CAMINHO_IMAGENS, FPS, AZUL, VERDE_ESCURO, ROXO, ROXO_ESCURO, ROXO_NEON, VERMELHO_ESCURO, VERDE_BALATRO, AZUL_NEON
+from gesture_detector import GestureDetector
 
 # o processo de animação de viragem das cartas teve ajuda de inteligencia artificial, porem teve grande adaptação por parte do grupo
 # Velocidade da animação de virada da carta
@@ -195,6 +198,10 @@ class TelaBlackjack:
         self.animacoes_pendentes = []
         self.animacao_em_andamento = False
         self.temporizador_animacao = 0
+        
+        # Inicializa o detector de gestos
+        self.gesture_detector = GestureDetector()
+        self.show_camera = True
         
         # Fontes
         self.fonte = pygame.font.Font(os.path.join('assets', 'font', 'fonte_padrao.ttf'), 20)
@@ -507,7 +514,6 @@ class TelaBlackjack:
                 if evento.key == pygame.K_ESCAPE:
                     return "salao"  # Volta para o menu
                 
-                
                 elif self.estado_jogo == "resultado" and not self.animacao_em_andamento:
                     if evento.key == pygame.K_SPACE:
                         self.nova_rodada()
@@ -543,6 +549,34 @@ class TelaBlackjack:
                     self.mao_dealer.limpar()
                 if self.botao_voltar.atualizar(evento):
                     return "salao"
+
+        # Processa gestos se a câmera estiver ativa
+        if self.show_camera:
+            frame, landmarks = self.gesture_detector.processar_frame()
+            if frame is not None and self.gesture_detector.pode_detectar_gesto():
+                # Durante fase de apostas
+                if self.estado_jogo == "aguardando_aposta":
+                    dedos = self.gesture_detector.detectar_dedos(landmarks)
+                    if dedos == 1 and self.jogador.obter_saldo() >= 10:
+                        self.realizar_aposta(10)
+                    elif dedos == 2 and self.jogador.obter_saldo() >= 50:
+                        self.realizar_aposta(50)
+                    elif dedos == 3 and self.jogador.obter_saldo() >= 100:
+                        self.realizar_aposta(100)
+                
+                # Durante o jogo
+                elif self.estado_jogo == "jogando" and not self.animacao_em_andamento:
+                    if self.gesture_detector.detectar_joinha(landmarks):
+                        self.jogador_pedir_carta()
+                    elif self.gesture_detector.detectar_dislike(landmarks):
+                        self.jogador_parar()
+                
+                # Na tela de resultado
+                elif self.estado_jogo == "resultado" and not self.animacao_em_andamento:
+                    if self.gesture_detector.detectar_joinha(landmarks):
+                        self.nova_rodada()
+                        self.mao_jogador.limpar()
+                        self.mao_dealer.limpar()
 
         return "blackjack"  # Continua no jogo
     
@@ -630,6 +664,15 @@ class TelaBlackjack:
                 texto_empate = self.fonte.render("Aposta devolvida", True, BRANCO)
                 tela.blit(texto_empate, (LARGURA // 2 - texto_empate.get_width() // 2, 130))
 
+        # Desenha a câmera no canto direito
+        if self.show_camera:
+            frame_surface = self.gesture_detector.get_frame_surface()
+            if frame_surface:
+                # Espelha a imagem horizontalmente
+                frame_surface = pygame.transform.flip(frame_surface, True, False)
+                camera_pos = (LARGURA - frame_surface.get_width() - 20, ALTURA - 380)  # Move para o lado direito
+                frame_surface = pygame.transform.flip(frame_surface, True, False)
+                tela.blit(frame_surface, camera_pos)
     
     def desenhar_cartas(self, tela, cartas, x, y, titulo=None):
         """Desenha um conjunto de cartas na mesa com título opcional"""
@@ -642,4 +685,9 @@ class TelaBlackjack:
         for i, carta in enumerate(cartas):
             pos_x = x + i * 100  # Espaçamento entre cartas
             carta.desenhar(tela, pos_x, y)
+
+    def __del__(self):
+        """Cleanup ao fechar"""
+        if hasattr(self, 'gesture_detector'):
+            del self.gesture_detector
 

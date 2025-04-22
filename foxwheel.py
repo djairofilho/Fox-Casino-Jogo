@@ -92,7 +92,6 @@ class TelaFoxWheel:
         }
 
         # Define os símbolos e suas posições na roda (10 segmentos)
-        #self.simbolos = ['cereja', 'wild', 'ferradura', 'pote', 'pata', 'cereja', 'pote', 'ferradura', 'pata', 'cereja']
         self.simbolos = ['wild','cereja','pote','pata','ferradura','pote','cereja','cereja','ferradura','pata']
         
         # Posição inicial do marcador (topo = 270)
@@ -113,45 +112,40 @@ class TelaFoxWheel:
             self.simbolos_img[chave] = pygame.transform.scale(self.simbolos_img[chave], tamanho_simbolo)
 
         # Botões de aposta para cada símbolo (2 por linha)
-        espacamento_y = 120  # Aumentado de 100 para 120
-        tamanho_botao = 80  # Tamanho do botão
-        self.x_base = self.roda_rect.right + 150  # Aumentado de 100 para 150
-        self.y_base = self.roda_rect.top + 50  # Posição Y inicial
+        espacamento_y = 120
+        tamanho_botao = 80
+        self.x_base = self.roda_rect.right + 150
+        self.y_base = self.roda_rect.top + 50
         
         self.botoes_simbolos = {}
         simbolos = ['cereja', 'ferradura', 'pata', 'wild', 'pote']
         for i, simbolo in enumerate(simbolos):
-            linha = i // 2  # Define a linha (0, 0, 1, 1, 2)
-            coluna = i % 2  # Define a coluna (0, 1, 0, 1, 0)
-            x = self.x_base + (coluna * (tamanho_botao + 50))  # Aumentado de 30 para 50
+            linha = i // 2
+            coluna = i % 2
+            x = self.x_base + (coluna * (tamanho_botao + 50))
             y = self.y_base + (linha * espacamento_y)
             self.botoes_simbolos[simbolo] = Botao(x, y, tamanho_botao, tamanho_botao, "", self.fonte_botao)
 
         # Reposiciona o botão girar e voltar
-        self.botao_girar = Botao(self.x_base, self.y_base + 370, 200, 50, "GIRAR", self.fonte_botao)
-        self.botao_voltar = Botao(20, ALTURA - 80, 200, 50, "VOLTAR", self.fonte_botao)
-
-        # Reposiciona o botão girar mais abaixo e aumenta tamanho
         self.botao_girar = Botao(self.x_base, self.y_base + 420, 200, 50, "GIRAR", self.fonte_botao)
         self.botao_voltar = Botao(20, ALTURA - 80, 200, 50, "VOLTAR", self.fonte_botao)
 
         # Símbolo selecionado para aposta
         self.simbolo_selecionado = None
+        self.ultima_escolha = None
         
         # Posiciona botões de controle de aposta à esquerda da roda
-        self.x_controles = self.roda_rect.left - 250  # Aumentado para 250 pixels à esquerda
-        y_controles = self.roda_rect.centery - 50  # Ajustado para melhor centralização
+        self.x_controles = self.roda_rect.left - 250
+        y_controles = self.roda_rect.top + 100
         
         # Botões de controle de aposta com tamanho padronizado
-        tamanho_botao = (90, 45)  # Aumentado ligeiramente
-        espacamento = 60  # Aumentado o espaçamento
-        
+        tamanho_botao = (90, 45)
+        espacamento = 60
 
         self.botao_aposta_menos = Botao(self.x_controles, y_controles, 
                                    tamanho_botao[0], tamanho_botao[1], "-", self.fonte_botao)
         self.botao_aposta_mais = Botao(self.x_controles + tamanho_botao[0] + 20, y_controles, 
                                   tamanho_botao[0], tamanho_botao[1], "+", self.fonte_botao)
-        # Grupo inferior de botões (/2 e x2)
         self.botao_dividir = Botao(self.x_controles, y_controles + espacamento, 
                                   tamanho_botao[0], tamanho_botao[1], ":2", self.fonte_casino)
         self.botao_dobrar = Botao(self.x_controles + tamanho_botao[0] + 20, y_controles + espacamento, 
@@ -177,6 +171,7 @@ class TelaFoxWheel:
                 for simbolo, botao in self.botoes_simbolos.items():
                     if botao.atualizar(evento):
                         self.simbolo_selecionado = simbolo
+                        self.ultima_escolha = simbolo
                         self.resultado = f"Simbolo selecionado: {simbolo.upper()}"
 
                 if self.botao_girar.atualizar(evento):
@@ -214,9 +209,7 @@ class TelaFoxWheel:
                     ganho = self.valor_aposta * self.pagamentos[simbolo_resultado]
                     self.jogador.adicionar_fichas(ganho)
                     self.resultado = f"GANHOU! {ganho} fichas (x{self.pagamentos[simbolo_resultado]})"
-
                     self.win = True
-                    # Inicia a animação de vitória
                     self.sprite_vitoria.tocar()
                 else:
                     self.win = False
@@ -229,7 +222,8 @@ class TelaFoxWheel:
                     resultado=self.resultado
                 )
                 self.jogador.salvar_dados()
-                self.simbolo_selecionado = None
+                
+                self.simbolo_selecionado = self.ultima_escolha
 
         return "foxwheel"
 
@@ -238,16 +232,15 @@ class TelaFoxWheel:
         tela.blit(self.imagem_fundo, (0, 0))
         # Desenha um overlay com 50% de transparência
         overlay = pygame.Surface((LARGURA, ALTURA), pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 128))  # Preto com 50% de transparência (128 em 255)
+        overlay.fill((0, 0, 0, 128))
         tela.blit(overlay, (0, 0))
 
         # Rotaciona a roda se estiver rodando
         if self.rodando:
             tempo_atual = pygame.time.get_ticks()
-            tempo_decorrido = (tempo_atual - self.tempo_inicial_giro) / 1000.0  # Converte para segundos
+            tempo_decorrido = (tempo_atual - self.tempo_inicial_giro) / 1000.0
             
-            if tempo_decorrido <= 4.0:  # Durante 3 segundos
-                # Calcula o ângulo baseado no tempo (720 graus = 2 voltas completas)
+            if tempo_decorrido <= 4.0:
                 self.angulo_roda = (tempo_decorrido) * 360
             else:
                 self.rodando = False
@@ -260,17 +253,14 @@ class TelaFoxWheel:
 
         # Desenha os botões de símbolos
         for simbolo, botao in self.botoes_simbolos.items():
-            # Desenha fundo do botão
             cor_fundo = VERMELHO if simbolo == self.simbolo_selecionado else DOURADO_ESCURO
             pygame.draw.rect(tela, cor_fundo, botao.rect, border_radius=10)
             pygame.draw.rect(tela, PRETO, botao.rect.inflate(-4, -4), border_radius=10)
             
-            # Desenha o símbolo
             simbolo_img = self.simbolos_img[simbolo]
             simbolo_rect = simbolo_img.get_rect(center=botao.rect.center)
             tela.blit(simbolo_img, simbolo_rect)
             
-            # Desenha o multiplicador
             texto_mult = self.fonte_info.render(f"x{self.pagamentos[simbolo]}", True, DOURADO)
             mult_rect = texto_mult.get_rect(midtop=(botao.rect.centerx, botao.rect.bottom + 5))
             tela.blit(texto_mult, mult_rect)
@@ -288,14 +278,12 @@ class TelaFoxWheel:
         marcador_x = self.centro_roda[0] + self.raio_marcador * math.cos(angulo_rad)
         marcador_y = self.centro_roda[1] + self.raio_marcador * math.sin(angulo_rad)
         
-        # Desenha o triângulo do marcador
         pontos_marcador = [
             (-30,0),
             (15,15),
             (15,-15),
         ]
         
-        # Rotaciona os pontos do marcador (matriz de rotação)
         pontos_rotacionados = []
         for px, py in pontos_marcador:
             x_rot = px * math.cos(angulo_rad) - py * math.sin(angulo_rad)
@@ -303,7 +291,7 @@ class TelaFoxWheel:
             pontos_rotacionados.append((x_rot + marcador_x, y_rot + marcador_y))
         
         pygame.draw.polygon(tela, DOURADO, pontos_rotacionados)
-        pygame.draw.polygon(tela, PRETO, pontos_rotacionados, 2)  # Borda preta
+        pygame.draw.polygon(tela, PRETO, pontos_rotacionados, 2)
 
         # Debug: mostra informações do marcador
         angulo_atual = self.angulo_marcador % 360
@@ -349,22 +337,16 @@ class TelaFoxWheel:
             rect_resultado = texto_resultado.get_rect(center=(LARGURA // 2, ALTURA - 100))
             tela.blit(texto_resultado, rect_resultado)
 
-        if self.win:
-            # Atualiza e desenha o sprite de vitória se estiver ativo
-            if self.sprite_vitoria.esta_tocando:
-                
-                self.sprite_vitoria.atualiza(pygame.time.get_ticks())
-                self.sprite_vitoria.desenha(tela)
-            
-        
+        if self.win and self.sprite_vitoria.esta_tocando:
+            self.sprite_vitoria.atualiza(pygame.time.get_ticks())
+            self.sprite_vitoria.desenha(tela)
 
     def girar_marcador(self):
         """Inicia o giro do marcador."""
         if not self.girando:
             self.girando = True
             self.velocidade_giro = random.uniform(40,60)
-            self.angulo_marcador = 0  # Reset para posição inicial
-            # Toca o som quando começa a girar
+            self.angulo_marcador = 0
             self.som_wheel.play()
             if "GANHOU" in self.resultado:
                 self.sprite_vitoria.tocar()
